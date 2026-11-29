@@ -95,14 +95,21 @@ Thanks to those contributors, this project exists:
                 </a>
             </td>
             <td align="center">
+                <a href="https://github.com/Bouteillepleine">
+                    <img src="https://avatars.githubusercontent.com/u/76688492?v=4" width="32;" alt="Bouteillepleine"/>
+                    <br />
+                    <sub><b>Bouteillepleine</b></sub>
+                </a>
+            </td>
+		</tr>
+		<tr>
+            <td align="center">
                 <a href="https://github.com/jeanrivera">
                     <img src="https://avatars.githubusercontent.com/u/24832354?v=4" width="32;" alt="jeanrivera"/>
                     <br />
                     <sub><b>Jean Rivera</b></sub>
                 </a>
             </td>
-		</tr>
-		<tr>
             <td align="center">
                 <a href="https://github.com/luigimak">
                     <img src="https://avatars.githubusercontent.com/u/10235885?v=4" width="32;" alt="luigimak"/>
