@@ -120,7 +120,7 @@ public class LockscreenWidgetsView extends LinearLayout {
     }
 
     private void updateContainerVisibility() {
-        boolean showDevice = deviceWidgetsEnabled && !mDeviceWidgetView.getWidgetsList().isEmpty();
+        boolean showDevice = deviceWidgetsEnabled && mDeviceWidgetView.hasContent();
         mDeviceWidgetContainer.setVisibility(showDevice ? View.VISIBLE : View.GONE);
         boolean isEmpty = !showDevice && mMainRow.isEmpty() && mSecondaryRow.isEmpty();
         setVisibility(isEmpty || !lockscreenWidgetsEnabled ? View.GONE : View.VISIBLE);

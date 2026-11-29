@@ -620,4 +620,8 @@ public class DeviceWidgetView extends FrameLayout {
         return mWidgets;
     }
 
+    public boolean hasContent() {
+        return mDeviceWidgetStyle != DEVICE_WIDGET_CUSTOM || !mWidgets.isEmpty();
+    }
+
 }
