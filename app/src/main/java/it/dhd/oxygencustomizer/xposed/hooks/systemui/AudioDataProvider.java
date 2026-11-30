@@ -26,6 +26,8 @@ import androidx.palette.graphics.Palette;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import io.github.libxposed.api.XposedModuleInterface;
 import it.dhd.oxygencustomizer.utils.Constants;
@@ -65,6 +67,8 @@ public class AudioDataProvider extends XposedMods {
     private final MediaSessionManager.OnActiveSessionsChangedListener mSessionsListener = controllers -> requestControllerUpdate();
     private boolean mSessionsListening = false;
     private Bitmap mColorsArt = null;
+    private final Map<String, String> mShownMedia = new ConcurrentHashMap<>();
+    private boolean mMediaPipelineTracked = false;
 
     private final MediaController.Callback mediaControllerCallback = new MediaController.Callback() {
         @Override
@@ -233,6 +237,7 @@ public class AudioDataProvider extends XposedMods {
         OplusMediaControllerImpl
                 .after("onMediaDataLoaded")
                 .run(param -> {
+                    trackMediaLoaded(param.args);
                     mMediaData = param.args[2];
                     onMediaMetadataChanged();
                     setArtWork();
@@ -240,6 +245,9 @@ public class AudioDataProvider extends XposedMods {
                 });
 
         ReflectedClass.ReflectionConsumer mediaDataRemove = param -> {
+            if (param.args.length > 0 && param.args[0] instanceof String key) {
+                mShownMedia.remove(key);
+            }
             try {
                 mMediaData = instance.selectPlayingOnes();
             } catch (Throwable ignored) {
@@ -262,6 +270,22 @@ public class AudioDataProvider extends XposedMods {
     @Override
     public boolean listensTo(String packageName) {
         return listenPackage.equals(packageName);
+    }
+
+    private void trackMediaLoaded(Object[] args) {
+        if (args.length < 3 || !(args[0] instanceof String key) || args[2] == null) return;
+        try {
+            Object packageName = callMethod(args[2], "getPackageName");
+            if (!(packageName instanceof String pkg)) return;
+            if (args[1] instanceof String oldKey && !oldKey.equals(key)) mShownMedia.remove(oldKey);
+            mShownMedia.put(key, pkg);
+            mMediaPipelineTracked = true;
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private boolean isShownInMedia(String packageName) {
+        return !mMediaPipelineTracked || mShownMedia.containsValue(packageName);
     }
 
     private void onPrimaryMetadataOrStateChanged(int state) {
@@ -483,6 +507,7 @@ public class AudioDataProvider extends XposedMods {
             if (playbackInfo == null || playbackInfo.getPlaybackType() != MediaController.PlaybackInfo.PLAYBACK_TYPE_LOCAL)
                 continue;
             if (controller.getMetadata() == null) continue;
+            if (!isShownInMedia(controller.getPackageName())) continue;
             if (TextUtils.equals(controller.getPackageName(), lastSavedPackageName))
                 return controller;
             if (fallback == null) fallback = controller;
