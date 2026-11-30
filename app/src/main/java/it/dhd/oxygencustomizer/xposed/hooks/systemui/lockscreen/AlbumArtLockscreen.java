@@ -44,6 +44,8 @@ public class AlbumArtLockscreen extends XposedMods {
     private Object mScrimController;
     private boolean shouldShowArt = false;
     private boolean isAod = false;
+    private boolean mLoaded = false;
+    private boolean mMediaListening = false;
 
     public AlbumArtLockscreen(Context context) {
         super(context);
@@ -56,6 +58,18 @@ public class AlbumArtLockscreen extends XposedMods {
         showAlbumArt = Xprefs.getBoolean("lockscreen_album_art", false);
         albumArtFilter = Integer.parseInt(Xprefs.getString("lockscreen_album_art_filter", "0"));
         albumArtBlurAmount = (Xprefs.getSliderInt("lockscreen_media_blur", 30) / 100f) * 25f;
+        updateMediaListening();
+    }
+
+    private void updateMediaListening() {
+        if (!mLoaded || mMediaListening == showAlbumArt) return;
+        mMediaListening = showAlbumArt;
+        if (showAlbumArt) {
+            AudioDataProvider.registerMediaMetadataListener(mMediaMetadataListener);
+        } else {
+            AudioDataProvider.unregisterMediaMetadataListener(mMediaMetadataListener);
+            if (albumArtContainer != null) updateAlbumArt();
+        }
     }
 
     @Override
@@ -64,7 +78,8 @@ public class AlbumArtLockscreen extends XposedMods {
 
         // Get mediadata change
         AudioDataProvider.registerInfoCallback(this::onPrimaryMetadataOrStateChanged);
-        AudioDataProvider.registerMediaMetadataListener(mMediaMetadataListener);
+        mLoaded = true;
+        updateMediaListening();
 
         // Get Scrim Controller for checking Scrim Change
         ReflectedClass ScrimControllerClassEx = ReflectedClass.of("com.android.systemui.statusbar.phone.ScrimControllerEx");
@@ -165,6 +180,7 @@ public class AlbumArtLockscreen extends XposedMods {
     };
 
     private void onPrimaryMetadataOrStateChanged(int state) {
+        if (!showAlbumArt) return;
         canShowArt = (getMediaMetadata() != null &&
                 (state == PlaybackState.STATE_PLAYING ||
                         state == PlaybackState.STATE_BUFFERING) && getArt() != null);
