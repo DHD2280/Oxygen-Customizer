@@ -33,6 +33,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 
+import java.util.Arrays;
+
 import io.github.libxposed.api.XposedModuleInterface;
 import it.dhd.oxygencustomizer.utils.Constants;
 import it.dhd.oxygencustomizer.xposed.XposedMods;
@@ -115,13 +117,12 @@ public class PulseViewHook extends XposedMods {
 
         mPulseEnabled = mNavBarPulse || mLockScreenPulse || mAmbientPulse;
 
-        if (Key.length > 0) {
-            for (String PulsePref : PULSE_PREFS) {
-                if (Key[0].equals(PulsePref)) {
-                    if (PulseControllerImpl.hasInstance()) {
-                        refreshPulse(PulseControllerImpl.getInstance());
-                    }
-                }
+        if (Key.length > 0 && Arrays.asList(PULSE_PREFS).contains(Key[0])) {
+            if (mPulseEnabled) {
+                placePulseView();
+            } else if (PulseControllerImpl.hasInstance()) {
+                PulseControllerImpl.getInstance().setPulseEnabled(false);
+                removeVisualizerView();
             }
         }
 
@@ -147,7 +148,7 @@ public class PulseViewHook extends XposedMods {
                 .afterConstruction()
                 .run(param -> {
                     mNotificationShadeView = (FrameLayout) param.thisObject;
-                    placePulseView();
+                    if (mPulseEnabled) placePulseView();
                 });
 
         CentralSurfacesImpl
@@ -189,7 +190,7 @@ public class PulseViewHook extends XposedMods {
         CentralSurfacesImpl
                 .after("keyguardGoingAway")
                 .run(param -> {
-                    if (PulseControllerImpl.hasInstance()) {
+                    if (mPulseEnabled && PulseControllerImpl.hasInstance()) {
                         PulseControllerImpl.getInstance().notifyKeyguardGoingAway();
                     }
                 });
@@ -222,7 +223,7 @@ public class PulseViewHook extends XposedMods {
     }
 
     private final ControllersProvider.OnKeyguardShowing mKeyguardShowing = showing -> {
-        if (PulseControllerImpl.hasInstance()) {
+        if (mPulseEnabled && PulseControllerImpl.hasInstance()) {
             PulseControllerImpl.getInstance().setKeyguardShowing(showing);
             VisualizerView.getInstance().bringToFront();
             VisualizerView.getInstance().requestLayout();
@@ -258,19 +259,20 @@ public class PulseViewHook extends XposedMods {
         return listenPackage.equals(packageName);
     }
 
+    private void removeVisualizerView() {
+        VisualizerView visualizerView = VisualizerView.getInstance();
+        if (visualizerView != null && visualizerView.getParent() instanceof ViewGroup parent) {
+            parent.removeView(visualizerView);
+        }
+    }
+
     private void placePulseView() {
-        log("Placing PulseView");
-        VisualizerView visualizerView;
-        if (VisualizerView.hasInstance()) {
-            visualizerView = VisualizerView.getInstance();
-        } else {
-            visualizerView = new VisualizerView(mContext);
+        if (mNotificationShadeView == null) return;
+        VisualizerView visualizerView = VisualizerView.getInstance(mContext);
+        if (visualizerView.getParent() != mNotificationShadeView) {
+            removeVisualizerView();
+            mNotificationShadeView.addView(visualizerView);
         }
-        try {
-            ((ViewGroup) visualizerView.getParent()).removeView(visualizerView);
-        } catch (Throwable ignored) {
-        }
-        mNotificationShadeView.addView(visualizerView);
         refreshPulse(PulseControllerImpl.getInstance(mContext));
     }
 

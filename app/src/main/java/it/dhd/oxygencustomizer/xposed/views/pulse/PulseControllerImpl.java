@@ -67,6 +67,7 @@ PulseControllerImpl {
     private FrameLayout mAodRootLayout = null;
     private ExecutorService mExecutor = Executors.newSingleThreadExecutor();
 
+    private final IntentFilter mReceiverFilter = new IntentFilter();
     private final BroadcastReceiver mBroadcastReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -135,23 +136,39 @@ PulseControllerImpl {
     }
 
     public void setPulseEnabled(boolean enabled) {
+        if (mPulseEnabled == enabled) return;
         mPulseEnabled = enabled;
-        updatePulseVisibility();
+        if (enabled) {
+            mScreenOn = mPowerManager.isInteractive();
+            mPowerSaveModeEnabled = mPowerManager.isPowerSaveMode();
+            mMusicStreamMuted = isMusicMuted(AudioManager.STREAM_MUSIC);
+            mContext.registerReceiver(mBroadcastReceiver, mReceiverFilter, Context.RECEIVER_EXPORTED);
+            mColorController.setActive(true);
+            updatePulseVisibility();
+        } else {
+            detachPulseFrom(mNavBar, false);
+            detachPulseFrom(mAodRootLayout, false);
+            detachPulseFrom(VisualizerView.getInstance(), false);
+            mAttached = false;
+            doUnlinkVisualizer();
+            mContext.unregisterReceiver(mBroadcastReceiver);
+            mColorController.setActive(false);
+        }
     }
 
     public void setNavbarPulseEnabled(boolean enabled) {
         mNavPulseEnabled = enabled;
-        updatePulseVisibility();
+        if (mPulseEnabled) updatePulseVisibility();
     }
 
     public void setLockscreenPulseEnabled(boolean enabled) {
         mLsPulseEnabled = enabled;
-        updatePulseVisibility();
+        if (mPulseEnabled) updatePulseVisibility();
     }
 
     public void setAmbientPulseEnabled(boolean enabled) {
         mAmbPulseEnabled = enabled;
-        updatePulseVisibility();
+        if (mPulseEnabled) updatePulseVisibility();
     }
 
     public void setPulseRenderStyle(int style) {
@@ -161,7 +178,7 @@ PulseControllerImpl {
     }
 
     public void notifyKeyguardGoingAway() {
-        if (mLsPulseEnabled) {
+        if (mPulseEnabled && mLsPulseEnabled) {
             mKeyguardGoingAway = true;
             updatePulseVisibility();
             mKeyguardGoingAway = false;
@@ -233,12 +250,11 @@ PulseControllerImpl {
         mPulseView = new PulseView(context, instance);
         mColorController = new ColorController(mContext);
         loadRenderer();
-        IntentFilter filter = new IntentFilter(Intent.ACTION_SCREEN_OFF);
-        filter.addAction(Intent.ACTION_SCREEN_ON);
-        filter.addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED);
-        filter.addAction(STREAM_MUTE_CHANGED_ACTION);
-        filter.addAction(VOLUME_CHANGED_ACTION);
-        context.registerReceiver(mBroadcastReceiver, filter, Context.RECEIVER_EXPORTED);
+        mReceiverFilter.addAction(Intent.ACTION_SCREEN_OFF);
+        mReceiverFilter.addAction(Intent.ACTION_SCREEN_ON);
+        mReceiverFilter.addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED);
+        mReceiverFilter.addAction(STREAM_MUTE_CHANGED_ACTION);
+        mReceiverFilter.addAction(VOLUME_CHANGED_ACTION);
         log("PulseControllerImpl() done");
     }
 
@@ -510,7 +526,7 @@ PulseControllerImpl {
     public void setScreenPinning(boolean arg) {
         log("setScreenPinning() " + arg);
         mScreenPinningEnabled = arg;
-        doLinkage();
+        if (mPulseEnabled) doLinkage();
     }
 
     public void onPrimaryMetadataOrStateChanged(int state) {
@@ -521,7 +537,7 @@ PulseControllerImpl {
         boolean isPlaying = (isMusicActive || state == PlaybackState.STATE_PLAYING);
         if (mIsMediaPlaying != isPlaying) {
             mIsMediaPlaying = isPlaying;
-            doLinkage();
+            if (mPulseEnabled) doLinkage();
         }
     }
 

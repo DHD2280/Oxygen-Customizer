@@ -59,6 +59,7 @@ public class ColorController
     private int mAccentColor;
     private int mColor;
     private int mAlbumColor;
+    private boolean mActive = false;
 
     private final AudioDataProvider.MediaMetadataListener mListener = new AudioDataProvider.MediaMetadataListener() {
         @Override
@@ -93,7 +94,17 @@ public class ColorController
         mLavaLamp.setColorAnimatorListener(this);
         mAccentColor = getAccentColor();
         mAlbumColor = mAccentColor;
-        AudioDataProvider.registerMediaMetadataListener(mListener);
+    }
+
+    void setActive(boolean active) {
+        if (mActive == active) return;
+        mActive = active;
+        if (active) {
+            AudioDataProvider.registerMediaMetadataListener(mListener);
+        } else {
+            AudioDataProvider.unregisterMediaMetadataListener(mListener);
+            stopLavaLamp();
+        }
     }
 
     public static boolean hasInstance() {
