@@ -84,6 +84,7 @@ public class LockscreenNowBar extends XposedMods {
     private final ControllersProvider.OnDozingChanged mDozingChanged = isDozing -> NowBarController.getInstance().setDozing(isDozing);
 
     private boolean mNowBarEnabled = true;
+    private boolean mNowBarPlaced = false;
     private boolean mHideLeftAfforfance = false, mHideRightAffordance = false;
     private int mNowBarBottomMargin = 0;
     private int mNowBarSideMargin = 0;
@@ -253,7 +254,7 @@ public class LockscreenNowBar extends XposedMods {
                 .run(param -> {
                     Logger.log("LockscreenNowBar NotificationPanelViewController onFinishInflate");
                     mNotificationPanelView = (ViewGroup) getObjectField(param.thisObject, "mView");
-                    placeNowBar();
+                    if (mNowBarEnabled) placeNowBar();
                 });
 
         ReflectedClass KeyguardStatusViewController = ReflectedClass.ofIfPossible("com.android.keyguard.KeyguardStatusViewController");
@@ -334,8 +335,8 @@ public class LockscreenNowBar extends XposedMods {
     }
 
     private void placeNowBar() {
-        Logger.log("LockscreenNowBar, placeNowBar");
         if (mNotificationPanelView == null) return;
+        mNowBarPlaced = true;
         NowBarHolder mNowBarHolder = NowBarHolder.getInstance(mContext, musicExpansionListener);
         try {
             ((ViewGroup) mNowBarHolder.getParent()).removeView(mNowBarHolder);
@@ -367,8 +368,14 @@ public class LockscreenNowBar extends XposedMods {
                     "mNowBarBottomMargin: " + mNowBarBottomMargin + "\n" +
                     "mNowBarWeather: " + mNowBarWeather);
         }
+        if (mNowBarEnabled && !mNowBarPlaced) {
+            placeNowBar();
+            return;
+        }
         NowBarController mNowBarController = NowBarController.getInstance();
+        if (mNowBarController == null) return;
         mNowBarController.setNowBarEnabled(mNowBarEnabled);
+        if (NowBarMusic.hasInstance()) NowBarMusic.getInstance().setMediaListening(mNowBarEnabled);
         mNowBarController.setNowBarWeatherEnabled(mNowBarWeather);
         mNowBarController.setNowBarNotificationEnabled(mNowBarNotification);
         updateBarMargins();

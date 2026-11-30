@@ -300,7 +300,17 @@ public class NowBarMusic extends LinearLayout {
 
         addView(mNowBarLayout);
 
-        AudioDataProvider.registerMediaMetadataListener(mMediaMetaDataListener);
+        setMediaListening(true);
+    }
+
+    public void setMediaListening(boolean listening) {
+        if (mMediaListening == listening) return;
+        mMediaListening = listening;
+        if (listening) {
+            AudioDataProvider.registerMediaMetadataListener(mMediaMetaDataListener);
+        } else {
+            AudioDataProvider.unregisterMediaMetadataListener(mMediaMetaDataListener);
+        }
     }
 
     static NowBarSeekBar.Listener mSeekbarListener = new NowBarSeekBar.Listener() {
@@ -639,6 +649,8 @@ public class NowBarMusic extends LinearLayout {
         background.setColor(Color.parseColor("#6F161616"));
         mAlbumArtListener.onAlbumArtChanged(background);
     }
+
+    private boolean mMediaListening = false;
 
     private final AudioDataProvider.MediaMetadataListener mMediaMetaDataListener = new AudioDataProvider.MediaMetadataListener() {
         @Override
