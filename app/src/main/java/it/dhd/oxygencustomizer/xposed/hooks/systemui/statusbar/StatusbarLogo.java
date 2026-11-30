@@ -243,6 +243,16 @@ public class StatusbarLogo extends XposedMods {
         }
     }
 
+    private View findClock(ViewGroup targetArea) {
+        try {
+            ViewGroup root = mPhoneStatusbarView != null ? mPhoneStatusbarView
+                    : targetArea != null ? (ViewGroup) targetArea.getRootView() : null;
+            return root == null ? null : root.findViewById(idOf("clock"));
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
     private void placeLogo() {
         ViewGroup targetArea = null;
         Integer index = null;
@@ -275,6 +285,9 @@ public class StatusbarLogo extends XposedMods {
                 targetArea.addView(mStatusbarLogoView, index);
             }
         }
+        // On the left the logo sits next to the clock: hide and fade with it (recents, lock screen, etc.).
+        // On the right it's inside the system icon area, which SystemUI hides as a whole.
+        mStatusbarLogoView.setFollowView(mLogoPosition == 0 ? findClock(targetArea) : null);
         mStatusbarLogoView.setForceTint(mLogoStyle == -1 ? mTintLogo : true);
         mStatusbarLogoView.setImageDrawable(getLogo(mLogoStyle));
 
