@@ -102,9 +102,9 @@ public class Launcher extends XposedMods {
         mMaxColumns = Xprefs.getSliderInt("launcher_columns", 5);
         mForceDockAsColumns = Xprefs.getBoolean("force_dock_as_columns", false);
         mRearrangeHome = Xprefs.getBoolean("rearrange_home", false);
-        mFolderRearrange = Xprefs.getBoolean("rearrange_folder", true);
-        mFolderPreview = Xprefs.getBoolean("rearrange_preview", true);
-        mDrawerRearrange = Xprefs.getBoolean("rearrange_drawer", true);
+        mFolderRearrange = Xprefs.getBoolean("rearrange_folder", false);
+        mFolderPreview = Xprefs.getBoolean("rearrange_preview", false);
+        mDrawerRearrange = Xprefs.getBoolean("rearrange_drawer", false);
         mOpenAppDetails = Xprefs.getBoolean("launcher_open_app_details", false);
         mRemoveFolderPagination = Xprefs.getBoolean("remove_folder_pagination", false);
         mRemoveHomePagination = Xprefs.getBoolean("remove_home_pagination", false);
