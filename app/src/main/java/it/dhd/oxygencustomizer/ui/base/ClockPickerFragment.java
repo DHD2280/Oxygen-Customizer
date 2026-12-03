@@ -150,9 +150,11 @@ public abstract class ClockPickerFragment extends BaseFragment {
             int maxIndex = 0;
 
             while (getResources().getIdentifier(getLayoutName() + maxIndex, "layout", BuildConfig.APPLICATION_ID) != 0) {
+                // Full lockscreen height: the preview is a phone canvas, so clock layouts that
+                // centre themselves vertically must be able to fill it.
                 FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
                         FrameLayout.LayoutParams.MATCH_PARENT,
-                        FrameLayout.LayoutParams.WRAP_CONTENT
+                        FrameLayout.LayoutParams.MATCH_PARENT
                 );
                 params.gravity = Gravity.CENTER_HORIZONTAL;
                 if (getContext() == null) {
