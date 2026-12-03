@@ -36,7 +36,7 @@ public class OtaCard extends XposedMods {
 
     @Override
     public void onPreferenceUpdated(String... Key) {
-        mCustomStyle = Xprefs.getBoolean("custom_ota_card", true);
+        mCustomStyle = Xprefs.getBoolean("custom_ota_card", false);
     }
 
     @Override
