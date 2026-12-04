@@ -7,6 +7,7 @@
         <item>com.android.settings</item>
         <item>com.android.launcher</item>
         <item>com.oplus.pscanvas</item>
+        <item>com.oplus.wallpapers</item>
     </string-array>
     <string-array name="root_requirement">
         <item>android</item> <!-- framework -->

@@ -1955,6 +1955,8 @@ For instructions on how to make a notification style pack, please refer to the t
     <string name="designer_mode_summary">Place clock, weather and widgets in one design</string>
     <string name="keep_large_clock_title">Keep large clock</string>
     <string name="keep_large_clock_summary">Don\'t switch to the small clock when notifications arrive</string>
+    <string name="lockscreen_third_party_widgets_title">Third-party native lockscreen widgets</string>
+    <string name="lockscreen_third_party_widgets_summary">Add 1x1 and 2x1 third-party Android widgets to the native lockscreen widget picker and grid (OOS/ColorOS 16+, requires Wallpapers in LSPosed scope)</string>
     <string name="designer_cancel">Cancel</string>
     <string name="designer_group_items">Group items</string>
     <string name="designer_group">Group</string>

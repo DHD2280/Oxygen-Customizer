@@ -26,6 +26,7 @@ public final class Constants {
         public static final String LAUNCHER = "com.android.launcher";
         public static final String SETTINGS = "com.android.settings";
         public static final String PSCANVAS = "com.oplus.pscanvas";
+        public static final String WALLPAPERS = "com.oplus.wallpapers";
     }
 
     public static class Preferences {
@@ -529,6 +530,7 @@ public final class Constants {
             public static final String LOCKSCREEN_SHUFFLE_PIN = "shufflePinEnabled";
             public static final String LOCKSCREEN_KEEP_SHUFFLING = "keepShuffling";
             public static final String LOCKSCREEN_KEEP_SEEN_NOTIFICATIONS = "lockscreen_keep_seen_notifications";
+            public static final String LOCKSCREEN_THIRD_PARTY_WIDGETS = "lockscreen_third_party_widgets";
         }
 
         public static class LockscreenClock {
