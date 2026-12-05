@@ -62,6 +62,7 @@ import it.dhd.oxygencustomizer.xposed.hooks.systemui.lockscreen.Lockscreen;
 import it.dhd.oxygencustomizer.xposed.hooks.systemui.lockscreen.LockscreenClock;
 import it.dhd.oxygencustomizer.xposed.hooks.systemui.lockscreen.LockscreenNowBar;
 import it.dhd.oxygencustomizer.xposed.hooks.systemui.lockscreen.LockscreenPeekDisplay;
+import it.dhd.oxygencustomizer.xposed.hooks.systemui.lockscreen.LockscreenThirdPartyWidgets;
 import it.dhd.oxygencustomizer.xposed.hooks.systemui.lockscreen.LockscreenWeather;
 import it.dhd.oxygencustomizer.xposed.hooks.systemui.lockscreen.LockscreenWidgets;
 import it.dhd.oxygencustomizer.xposed.hooks.systemui.navbar.GestureNavbarManager;
@@ -186,6 +187,9 @@ public class ModPacks {
                     modPacks.add(Lockscreen.class);
                     modPacks.add(LockscreenClock.class);
                     modPacks.add(LockscreenWidgets.class);
+                    if (Build.VERSION.SDK_INT >= 36) {
+                        modPacks.add(LockscreenThirdPartyWidgets.class);
+                    }
                     modPacks.add(LockscreenWeather.class);
                     modPacks.add(AlbumArtLockscreen.class);
                     modPacks.add(LockscreenNowBar.class);
@@ -220,6 +224,11 @@ public class ModPacks {
             }
             case Constants.Packages.PSCANVAS -> {
                 modPacks.add(BoundlessView.class);
+            }
+            case Constants.Packages.WALLPAPERS -> {
+                if (Build.VERSION.SDK_INT >= 36) {
+                    modPacks.add(LockscreenThirdPartyWidgets.class);
+                }
             }
         }
 
