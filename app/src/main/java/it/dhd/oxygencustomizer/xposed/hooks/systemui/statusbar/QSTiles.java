@@ -14,6 +14,9 @@ import static it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectionHelpers.set
 import android.content.Context;
 import android.content.res.Configuration;
 
+import java.util.Arrays;
+import java.util.List;
+
 import io.github.libxposed.api.XposedModuleInterface;
 import it.dhd.oxygencustomizer.utils.Constants;
 import it.dhd.oxygencustomizer.xposed.XposedMods;
@@ -45,19 +48,24 @@ public class QSTiles extends XposedMods {
     public void onPreferenceUpdated(String... Key) {
         if (Xprefs == null) return;
 
+        List<Object> oldLayout = qsLayoutState();
+
         mCustomizeQSTiles = Xprefs.getBoolean(QS_CUSTOMIZE_TILES, false);
         QQSTileQty = Xprefs.getInt(QS_QUICK_TILES, QQS_NOT_SET);
         QSRowQty = Xprefs.getInt(QS_ROWS, QS_ROW_NOT_SET);
         QSColQty = Xprefs.getInt(QS_COLUMNS, QS_COL_NOT_SET);
         QSColQtyL = Xprefs.getInt(QS_COLUMNS_LANDSCAPE, QS_COL_NOT_SET);
 
-        if (Key.length > 0) {
-            for (String qsTilePref : QS_TILES_PREFS) {
-                if (Key[0].equals(qsTilePref)) {
-                    SystemUtils.doubleToggleDarkMode();
-                }
-            }
+        // Only force the SystemUI refresh when the layout really changed: the app writes default
+        // values the first time a page is shown, which also arrives here as an update.
+        if (Key.length > 0 && Arrays.asList(QS_TILES_PREFS).contains(Key[0])
+                && !oldLayout.equals(qsLayoutState())) {
+            SystemUtils.doubleToggleDarkMode();
         }
+    }
+
+    private List<Object> qsLayoutState() {
+        return Arrays.asList(mCustomizeQSTiles, QQSTileQty, QSRowQty, QSColQty, QSColQtyL);
     }
 
     @Override
