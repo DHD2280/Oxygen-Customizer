@@ -256,6 +256,7 @@ public class QsTileCustomization extends XposedMods {
     // Qs Media Tile Album Art
     private boolean mQsWidgetsEnabled = false;
     private boolean showMediaArtMediaQs = false;
+    private boolean mMediaArtApplied = false;
     private int mMediaQsArtFilter = 0, mMediaQsTintColor = Color.WHITE, mMediaQsTintAmount = 20;
     private float mMediaQsArtBlurAmount = 7.5f;
     private Bitmap mArt = null;
@@ -416,7 +417,10 @@ public class QsTileCustomization extends XposedMods {
                     Key[0].equals(QS_MEDIA_ART_TINT_COLOR) ||
                     Key[0].equals(QS_MEDIA_ART_TINT_AMOUNT)) {
                 if (showMediaArtMediaQs) updateMediaQsBackground();
-                else updateMediaQs();
+                else {
+                    hideMediaQsBackground();
+                    updateMediaQs();
+                }
             }
         }
 
@@ -1228,6 +1232,7 @@ public class QsTileCustomization extends XposedMods {
             return;
         }
         mMediaBackground.setVisibility(View.VISIBLE);
+        mMediaArtApplied = true;
         mArt = getFilteredArt(tempArt);
         float radius = 0f;
         try {
@@ -1270,12 +1275,15 @@ public class QsTileCustomization extends XposedMods {
     private void hideMediaQsBackground() {
         if (mOplusQsMediaView == null) return;
         if (mQsWidgetsEnabled) return;
+        if (!showMediaArtMediaQs && !mMediaArtApplied) return;
+        mMediaArtApplied = false;
         if (Build.VERSION.SDK_INT < 35) {
             mOplusQsMediaView.setBackground(qsInactiveColorEnabled ? mOplusQsMediaDrawable : mOplusQsMediaDefaultBackground);
         } else {
             mMediaBackground.setVisibility(View.GONE);
         }
-        setupOtherViews(mOplusQsMediaView, SystemUtils.isDarkMode() ? Color.WHITE : Color.BLACK);
+        int defaultColor = (SystemUtils.isDarkMode() || Build.VERSION.SDK_INT >= 37) ? Color.WHITE : Color.BLACK;
+        setupOtherViews(mOplusQsMediaView, defaultColor);
     }
 
     private Bitmap getFilteredArt(Bitmap art) {
