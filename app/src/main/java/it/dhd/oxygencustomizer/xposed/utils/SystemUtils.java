@@ -23,6 +23,7 @@ import android.annotation.SuppressLint;
 import android.app.AlarmManager;
 import android.app.DownloadManager;
 import android.app.NotificationManager;
+import android.app.UiModeManager;
 import android.app.usage.NetworkStatsManager;
 import android.bluetooth.BluetoothManager;
 import android.content.Context;
@@ -45,6 +46,7 @@ import android.os.UserManager;
 import android.os.VibrationAttributes;
 import android.os.VibrationEffect;
 import android.os.VibratorManager;
+import android.provider.Settings;
 import android.telephony.TelephonyManager;
 import android.text.TextUtils;
 import android.view.WindowManager;
@@ -309,23 +311,49 @@ public class SystemUtils {
 
     static boolean darkSwitching = false;
 
+    private static String getSavedNightModeCommand() {
+        if (instance == null || instance.mContext == null) return null;
+        try {
+            UiModeManager uiModeManager = instance.mContext.getSystemService(UiModeManager.class);
+            if (uiModeManager == null) return null;
+            int mode = uiModeManager.getNightMode();
+            if (mode == UiModeManager.MODE_NIGHT_AUTO) {
+                return "auto";
+            } else if (mode == UiModeManager.MODE_NIGHT_CUSTOM) {
+                int customType = Settings.Secure.getInt(
+                        instance.mContext.getContentResolver(),
+                        "ui_night_mode_custom_type",
+                        0
+                );
+                return customType == 1 ? "custom_bedtime" : "custom_schedule";
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+
     public static void doubleToggleDarkMode() {
         XPLauncher.enqueueProxyCommand(proxy -> {
             boolean isDark = isDarkMode();
+            String restoreSchedule = getSavedNightModeCommand();
             new Thread(() -> {
                 try {
                     while (darkSwitching) {
-                        Thread.currentThread().wait(100);
+                        threadSleep(100);
                     }
                     darkSwitching = true;
 
                     proxy.runCommand("cmd uimode night " + (isDark ? "no" : "yes"));
                     threadSleep(1000);
                     proxy.runCommand("cmd uimode night " + (isDark ? "yes" : "no"));
+                    if (restoreSchedule != null) {
+                        proxy.runCommand("cmd uimode night " + restoreSchedule);
+                    }
 
                     threadSleep(500);
-                    darkSwitching = false;
                 } catch (Exception ignored) {
+                } finally {
+                    darkSwitching = false;
                 }
             }).start();
         });
