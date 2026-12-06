@@ -81,6 +81,13 @@ Thanks to those contributors, this project exists:
                 </a>
             </td>
             <td align="center">
+                <a href="https://github.com/oenderg">
+                    <img src="https://avatars.githubusercontent.com/u/76851476?v=4" width="32;" alt="oenderg"/>
+                    <br />
+                    <sub><b>Önder</b></sub>
+                </a>
+            </td>
+            <td align="center">
                 <a href="https://github.com/LollosoSi">
                     <img src="https://avatars.githubusercontent.com/u/24529432?v=4" width="32;" alt="LollosoSi"/>
                     <br />
@@ -94,6 +101,8 @@ Thanks to those contributors, this project exists:
                     <sub><b>DrDisagree</b></sub>
                 </a>
             </td>
+		</tr>
+		<tr>
             <td align="center">
                 <a href="https://github.com/Bouteillepleine">
                     <img src="https://avatars.githubusercontent.com/u/76688492?v=4" width="32;" alt="Bouteillepleine"/>
@@ -101,8 +110,6 @@ Thanks to those contributors, this project exists:
                     <sub><b>Bouteillepleine</b></sub>
                 </a>
             </td>
-		</tr>
-		<tr>
             <td align="center">
                 <a href="https://github.com/jeanrivera">
                     <img src="https://avatars.githubusercontent.com/u/24832354?v=4" width="32;" alt="jeanrivera"/>
