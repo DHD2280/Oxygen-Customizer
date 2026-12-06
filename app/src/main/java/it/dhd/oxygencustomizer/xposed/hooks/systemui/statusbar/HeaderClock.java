@@ -139,6 +139,8 @@ public class HeaderClock extends XposedMods {
     private int stockClockTimeColor;
     private boolean stockClockHideDate;
     private boolean stockClockDateColorSwitch;
+    private boolean mStockClockColorModified = false;
+    private boolean mStockDateColorModified = false;
     private int stockClockDateColor;
     private boolean stockClockTimeBackgroundChip, stockClockDateBackgroundChip;
     private boolean stockClockHideCarrier;
@@ -189,8 +191,7 @@ public class HeaderClock extends XposedMods {
         showHeaderClock = Xprefs.getBoolean(QS_HEADER_CLOCK_CUSTOM_ENABLED, false);
         clockStyle = Xprefs.getInt(QS_HEADER_CLOCK_CUSTOM_VALUE, 0);
         centeredClockView = Xprefs.getBoolean("center_clock", false);
-        boolean nightMode = mContext.getResources().getConfiguration().isNightModeActive();
-        int textColor = nightMode ? Color.WHITE : Color.BLACK;
+        int textColor = getDefaultHeaderTextColor();
         accent1 = Xprefs.getInt(
                 QS_HEADER_CLOCK_COLOR_CODE_ACCENT1,
                 getPrimaryColor(mContext)
@@ -936,18 +937,30 @@ public class HeaderClock extends XposedMods {
         }
     }
 
-    private void setupStockColors() {
+    private int getDefaultHeaderTextColor() {
         boolean nightMode = mContext.getResources().getConfiguration().isNightModeActive();
-        int textColor = nightMode ? Color.WHITE : Color.BLACK;
+        return (nightMode || Build.VERSION.SDK_INT >= 37) ? Color.WHITE : Color.BLACK;
+    }
+
+    private void setupStockColors() {
+        int defaultColor = getDefaultHeaderTextColor();
         if (!mOplusClock.isEmpty()) {
-            setTextColors(mOplusClock, stockClockTimeColorSwitch ? stockClockTimeColor : textColor);
+            if (stockClockTimeColorSwitch) {
+                setTextColors(mOplusClock, stockClockTimeColor);
+                mStockClockColorModified = true;
+            } else if (mStockClockColorModified) {
+                setTextColors(mOplusClock, defaultColor);
+                mStockClockColorModified = false;
+            }
         }
 
-        if (mOplusCarrier != null) {
-            if (!stockClockHideDate && stockClockDateColorSwitch) {
+        if (mOplusCarrier != null && !stockClockHideDate) {
+            if (stockClockDateColorSwitch) {
                 setTextColors(mOplusDate, stockClockDateColor);
-            } else if (!stockClockHideDate) {
-                setTextColors(mOplusDate, textColor);
+                mStockDateColorModified = true;
+            } else if (mStockDateColorModified) {
+                setTextColors(mOplusDate, defaultColor);
+                mStockDateColorModified = false;
             }
         }
 
@@ -1044,8 +1057,7 @@ public class HeaderClock extends XposedMods {
     private void modifyClockView(View clockView) {
         mAccent = getPrimaryColor(mContext);
         String customFont = Environment.getExternalStorageDirectory() + "/.oxygen_customizer/header_clock_font.ttf";
-        boolean nightMode = mContext.getResources().getConfiguration().isNightModeActive();
-        int textColor = nightMode ? Color.WHITE : Color.BLACK;
+        int textColor = getDefaultHeaderTextColor();
 
         Typeface typeface = null;
         if (customFontEnabled && (new File(customFont).exists()))
