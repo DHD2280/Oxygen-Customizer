@@ -80,6 +80,8 @@ public class NotificationStylePackUtil {
         }
     }
 
+    private static final int ANY_BOOT_AWARENESS = PackageManager.MATCH_DIRECT_BOOT_AWARE | PackageManager.MATCH_DIRECT_BOOT_UNAWARE;
+
     @NonNull
     public static List<Style> queryStyles(@NonNull Context context) {
         PackageManager pm = context.getPackageManager();
@@ -109,7 +111,7 @@ public class NotificationStylePackUtil {
         String id = key.substring(key.indexOf('/') + 1);
         PackageManager pm = context.getPackageManager();
         Intent intent = new Intent(ACTION).setPackage(packageName);
-        for (ResolveInfo info : pm.queryIntentActivities(intent, PackageManager.GET_META_DATA)) {
+        for (ResolveInfo info : pm.queryIntentActivities(intent, PackageManager.GET_META_DATA | ANY_BOOT_AWARENESS)) {
             if (id.equals(styleId(info.activityInfo))) return parse(pm, info.activityInfo);
         }
         return null;
@@ -168,7 +170,7 @@ public class NotificationStylePackUtil {
             }
             if (entries.isEmpty()) return null;
 
-            ApplicationInfo appInfo = pm.getApplicationInfo(packageName, PackageManager.GET_META_DATA);
+            ApplicationInfo appInfo = pm.getApplicationInfo(packageName, PackageManager.GET_META_DATA | ANY_BOOT_AWARENESS);
             String author = appInfo.metaData != null ? appInfo.metaData.getString(AUTHOR_KEY) : null;
             String label = String.valueOf(info.loadLabel(pm));
             String packLabel = String.valueOf(appInfo.loadLabel(pm));

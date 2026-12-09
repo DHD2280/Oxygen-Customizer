@@ -6,10 +6,14 @@ import static it.dhd.oxygencustomizer.xposed.XPrefs.Xprefs;
 import static it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectionHelpers.callMethod;
 
 import android.annotation.SuppressLint;
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Canvas;
+import android.net.Uri;
 import android.os.Build;
 import android.text.TextUtils;
 import android.view.View;
@@ -44,6 +48,21 @@ public class NotificationStylePacks extends XposedMods {
     private int mPackUiMode = -1, mPackDensity = -1;
     private int mBackgroundId = 0;
     private boolean mPackageLoaded = false;
+    private volatile boolean mPending = false;
+    private boolean mReceiverRegistered = false;
+
+    private final BroadcastReceiver mPackReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (Intent.ACTION_USER_UNLOCKED.equals(intent.getAction())) {
+                if (mPending) loadStyle();
+                return;
+            }
+            Uri data = intent.getData();
+            if (data == null || TextUtils.isEmpty(mStyleKey)) return;
+            if (mStyleKey.startsWith(data.getSchemeSpecificPart() + "/")) loadStyle();
+        }
+    };
 
     private static final class Replacement {
         final String targetPackage;
@@ -82,6 +101,7 @@ public class NotificationStylePacks extends XposedMods {
         sBackgroundReplaced = false;
 
         NotificationStylePackUtil.Style style = TextUtils.isEmpty(mStyleKey) ? null : NotificationStylePackUtil.loadStyle(mContext, mStyleKey);
+        mPending = !TextUtils.isEmpty(mStyleKey) && style == null;
         if (style != null) {
             try {
                 mPackContext = mContext.createPackageContext(style.packageName, 0);
@@ -101,6 +121,7 @@ public class NotificationStylePacks extends XposedMods {
                 log(t);
                 mMapping.clear();
                 mTypes.clear();
+                mPending = true;
             }
         }
         sBackgroundReplaced = mBackgroundId != 0;
@@ -112,8 +133,22 @@ public class NotificationStylePacks extends XposedMods {
     @Override
     public void onPackageLoaded(XposedModuleInterface.PackageReadyParam PRParam) throws Throwable {
         mPackageLoaded = true;
+        registerPackReceiver();
         hookResources();
         hookBackground();
+    }
+
+    @SuppressLint("UnspecifiedRegisterReceiverFlag")
+    private void registerPackReceiver() {
+        if (mReceiverRegistered || mContext == null) return;
+        mContext.registerReceiver(mPackReceiver, new IntentFilter(Intent.ACTION_USER_UNLOCKED), Context.RECEIVER_EXPORTED);
+        IntentFilter packages = new IntentFilter();
+        packages.addAction(Intent.ACTION_PACKAGE_ADDED);
+        packages.addAction(Intent.ACTION_PACKAGE_REPLACED);
+        packages.addAction(Intent.ACTION_PACKAGE_REMOVED);
+        packages.addDataScheme("package");
+        mContext.registerReceiver(mPackReceiver, packages, Context.RECEIVER_EXPORTED);
+        mReceiverRegistered = true;
     }
 
     private synchronized void hookResources() {
