@@ -171,6 +171,10 @@
     <!-- Statusbar Strings -->
     <string name="statusbar_options">Statusbar options</string>
     <string name="statusbar_double_tap_sleep">Double tap to sleep</string>
+    <string name="statusbar_privacy_dot_title">Privacy dot</string>
+    <string name="statusbar_privacy_dot_default">Default</string>
+    <string name="statusbar_privacy_dot_hide_location">Hide for location</string>
+    <string name="statusbar_privacy_dot_hide_all">Always hide</string>
     <string name="status_bar_toggle_brightness_title">Brightness control</string>
     <string name="status_bar_toggle_brightness_summary">Adjust brightness by sliding across the status bar</string>
     <string name="statusbar_batterybar_title">Battery Bar Settings</string>

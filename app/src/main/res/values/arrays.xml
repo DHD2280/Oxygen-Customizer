@@ -265,6 +265,18 @@
 <!--        <item>11</item>-->
     </string-array>
 
+    <string-array name="statusbar_privacy_dot_entries" translatable="false">
+        <item>@string/statusbar_privacy_dot_default</item>
+        <item>@string/statusbar_privacy_dot_hide_location</item>
+        <item>@string/statusbar_privacy_dot_hide_all</item>
+    </string-array>
+
+    <string-array name="statusbar_privacy_dot_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+
     <!-- Statusbar Clock -->
     <string-array name="status_bar_clock_position_entries" translatable="false">
         <item>@string/status_bar_clock_position_right</item>

@@ -14,6 +14,7 @@ import static it.dhd.oxygencustomizer.xposed.hooks.systemui.ControllersProvider.
 import static it.dhd.oxygencustomizer.xposed.hooks.systemui.QsStyleObserver.isSeparateStyle;
 import static it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectionHelpers.callMethod;
 import static it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectionHelpers.callStaticMethod;
+import static it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectionHelpers.getBooleanField;
 import static it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectionHelpers.getIntField;
 import static it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectionHelpers.getObjectField;
 import static it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectionHelpers.setFloatField;
@@ -127,6 +128,8 @@ public class StatusbarMods extends XposedMods {
     private boolean mNewIconStyle;
     private float mNewIconScale = 1f;
     private boolean mBroadcastRegistered = false;
+    private int mPrivacyDotMode = 0;
+    private volatile boolean mOplusDotLocationOnly = false;
 
     public StatusbarMods(Context context) {
         super(context);
@@ -141,6 +144,8 @@ public class StatusbarMods extends XposedMods {
         oneFingerPullupEnabled = Xprefs.getBoolean("quick_collapse", false);
         pullDownSide = Integer.parseInt(Xprefs.getString("quick_pulldown_side", "1"));
         statusbarPortion = Xprefs.getSliderFloat("quick_pulldown_length", 25f) / 100f;
+
+        mPrivacyDotMode = Integer.parseInt(Xprefs.getString("statusbar_privacy_dot", "0"));
 
         // Double Tap to Sleep
         doubleTapToSleepStatusbarEnabled = Xprefs.getBoolean(STATUSBAR_DT_SLEEP, false);
@@ -176,6 +181,27 @@ public class StatusbarMods extends XposedMods {
 
     }
 
+    private static boolean isLocationOnlyDot(Object viewState) {
+        try {
+            return getBooleanField(viewState, "systemPrivacyEventLocationOnlyIsActive");
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static boolean isLocationOnly(List<?> items) {
+        if (items == null || items.isEmpty()) return false;
+        for (Object item : items) {
+            try {
+                if (!"TYPE_LOCATION".equals(String.valueOf(callMethod(item, "getPrivacyType"))))
+                    return false;
+            } catch (Throwable ignored) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     @Override
     public void onPackageLoaded(XposedModuleInterface.PackageReadyParam PRParam) throws Throwable {
         if (!PRParam.getPackageName().equals(listenPackage)) return;
@@ -198,6 +224,27 @@ public class StatusbarMods extends XposedMods {
                 return true;
             }
         });
+
+        ReflectedClass.ofIfPossible("com.android.systemui.statusbar.events.ViewState")
+                .before("shouldShowDot")
+                .run(param -> {
+                    if (mPrivacyDotMode == 2
+                            || (mPrivacyDotMode == 1 && isLocationOnlyDot(param.thisObject))) {
+                        param.setResult(false);
+                    }
+                });
+
+        ReflectedClass.ofIfPossible("com.oplus.systemui.privacy.OplusPrivacyDotViewControllerImpl$systemStatusAnimationCallback$1")
+                .before("onSystemStatusAnimationTransitionToPersistentDot")
+                .run(param -> mOplusDotLocationOnly = isLocationOnly((List<?>) param.args[param.args.length - 1]));
+
+        ReflectedClass.ofIfPossible("com.oplus.systemui.privacy.ViewState")
+                .before("shouldShowDot")
+                .run(param -> {
+                    if (mPrivacyDotMode == 2 || (mPrivacyDotMode == 1 && mOplusDotLocationOnly)) {
+                        param.setResult(false);
+                    }
+                });
 
         ReflectedClass NotificationPanelViewControllerClass = ReflectedClass.of("com.android.systemui.shade.NotificationPanelViewController",
                 "com.android.systemui.statusbar.phone.NotificationPanelViewController");

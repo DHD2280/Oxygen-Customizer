@@ -84,6 +84,16 @@
             android:title="@string/statusbar_double_tap_sleep"
             app:iconSpaceReserved="false" />
 
+        <it.dhd.oneplusui.preference.OplusMenuPreference
+            android:defaultValue="0"
+            android:dialogTitle="@string/statusbar_privacy_dot_title"
+            android:entries="@array/statusbar_privacy_dot_entries"
+            android:entryValues="@array/statusbar_privacy_dot_values"
+            android:key="statusbar_privacy_dot"
+            android:title="@string/statusbar_privacy_dot_title"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+
         <it.dhd.oneplusui.preference.OplusSwitchPreference
             android:defaultValue="false"
             android:key="brightness_control"
