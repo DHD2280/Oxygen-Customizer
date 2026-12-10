@@ -55,6 +55,8 @@ import it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectionHelpers;
 
 public class Launcher extends XposedMods {
 
+    private static final int TYPE_FOLDER = 1;
+
     private static final String listenPackage = Constants.Packages.LAUNCHER;
     private int mFolderRows, mFolderColumns, mDrawerColumns;
     private boolean mRearrangeHome = false, mFolderRearrange = false, mFolderPreview = false, mDrawerRearrange = false, mOpenAppDetails;
@@ -65,6 +67,7 @@ public class Launcher extends XposedMods {
     private boolean mHideDesktopLabels = false, mHideDrawerLabels = false;
     private boolean mDisablePreviousRecents = false;
     private boolean mReplaceLock = false;
+    private int mTypeFolder = TYPE_FOLDER;
     private boolean mDragEndHooked = false;
     private boolean mCustomShelfBehavior = false;
     private int mShelfBehavior = 2;
@@ -671,6 +674,10 @@ public class Launcher extends XposedMods {
                 });
 
         ReflectedClass AbstractFloatingView = ReflectedClass.ofIfPossible("com.android.launcher3.AbstractFloatingView");
+        try {
+            mTypeFolder = getStaticIntField(AbstractFloatingView.getClazz(), "TYPE_FOLDER");
+        } catch (Throwable ignored) {
+        }
         AbstractFloatingView
                 .before("closeOpenViews")
                 .run(param -> {
@@ -682,9 +689,7 @@ public class Launcher extends XposedMods {
                     boolean animate = (Boolean) param.args[1];
                     int type = (Integer) param.args[2];
 
-                    int typeFolder = getStaticIntField(AbstractFloatingView.getClazz(), "TYPE_FOLDER");
-
-                    if ((type & typeFolder) == 0) return;
+                    if ((type & mTypeFolder) == 0) return;
 
                     Object activityContext = param.args[0];
                     Object dragLayerObj = callMethod(activityContext, "getDragLayer");
@@ -696,7 +701,7 @@ public class Launcher extends XposedMods {
 
                         if (!AbstractFloatingView.getClazz().isInstance(child)) continue;
 
-                        Object isFolderObj = callMethod(child, "isOfType", typeFolder);
+                        Object isFolderObj = callMethod(child, "isOfType", mTypeFolder);
                         if (Boolean.TRUE.equals(isFolderObj)) {
                             callMethod(child, "close", animate);
                         }
