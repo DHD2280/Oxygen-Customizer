@@ -3,6 +3,7 @@ package it.dhd.oxygencustomizer.xposed.hooks.launcher;
 import static it.dhd.oxygencustomizer.utils.Constants.Packages.LAUNCHER;
 import static it.dhd.oxygencustomizer.xposed.XPrefs.Xprefs;
 import static it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectionHelpers.callMethod;
+import static it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectionHelpers.findClassIfExists;
 import static it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectionHelpers.findMethodExact;
 import static it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectionHelpers.getAdditionalInstanceField;
 import static it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectionHelpers.getIntField;
@@ -43,9 +44,11 @@ import io.github.libxposed.api.XposedModuleInterface;
 import io.github.neonorbit.dexplore.DexFactory;
 import io.github.neonorbit.dexplore.Dexplore;
 import io.github.neonorbit.dexplore.filter.ClassFilter;
+import io.github.neonorbit.dexplore.filter.DexFilter;
 import io.github.neonorbit.dexplore.filter.MethodFilter;
 import io.github.neonorbit.dexplore.filter.ReferenceTypes;
 import io.github.neonorbit.dexplore.reference.MethodRefData;
+import io.github.neonorbit.dexplore.result.ClassData;
 import io.github.neonorbit.dexplore.result.MethodData;
 import it.dhd.oxygencustomizer.utils.Constants;
 import it.dhd.oxygencustomizer.xposed.XposedMods;
@@ -364,13 +367,25 @@ public class Launcher extends XposedMods {
                 });
 
         ReflectedClass AppFeatureUtils = ReflectedClass.ofIfPossible("com.android.common.util.AppFeatureUtils");
-        AppFeatureUtils
-                .before("isSupportAutoFocusToNextPageInOverviewState")
-                .run(param -> {
-                    if (mDisablePreviousRecents) {
-                        param.setResult(false);
-                    }
-                });
+        ReflectedClass.ReflectionConsumer disableAutoFocus = param -> {
+            if (mDisablePreviousRecents) param.setResult(false);
+        };
+        if (AppFeatureUtils.getClazz() != null) {
+            AppFeatureUtils
+                    .before("isSupportAutoFocusToNextPageInOverviewState")
+                    .run(disableAutoFocus);
+        } else {
+            try {
+                Method autoFocus = findObfuscatedAutoFocusCheck(PRParam);
+                if (autoFocus != null) {
+                    ReflectedClass.of(autoFocus.getDeclaringClass())
+                            .before(autoFocus)
+                            .run(disableAutoFocus);
+                }
+            } catch (Throwable t) {
+                log(t);
+            }
+        }
 
         ReflectedClass RecentInterruptAnimUtilKt = ReflectedClass.ofIfPossible("com.oplus.quickstep.utils.RecentInterruptAnimUtilKt");
         RecentInterruptAnimUtilKt
@@ -991,6 +1006,33 @@ public class Launcher extends XposedMods {
             assistScreenSwitchObserverExp.onChange(true);
         if (shelfSupportAssistScreenObserver != null)
             shelfSupportAssistScreenObserver.onChange(true);
+    }
+
+    private static Method findObfuscatedAutoFocusCheck(XposedModuleInterface.PackageReadyParam PRParam) {
+        ClassLoader classLoader = PRParam.getClassLoader();
+        Dexplore dexplore = DexFactory.load(PRParam.getApplicationInfo().sourceDir);
+        ClassFilter filter = ClassFilter.builder()
+                .setReferenceTypes(ReferenceTypes.builder().addString().build())
+                .setReferenceFilter(pool -> pool.stringsContain("folder_sort"))
+                .build();
+        for (ClassData data : dexplore.findClasses(DexFilter.MATCH_ALL, filter, -1)) {
+            Class<?> clazz = findClassIfExists(data.getClazz(), classLoader);
+            if (clazz == null) continue;
+            Method match = null;
+            for (Method method : clazz.getDeclaredMethods()) {
+                if (!Modifier.isStatic(method.getModifiers()) || method.getReturnType() != boolean.class)
+                    continue;
+                Class<?>[] params = method.getParameterTypes();
+                if (params.length != 1 || params[0] != boolean.class) continue;
+                if (match != null) {
+                    match = null;
+                    break;
+                }
+                match = method;
+            }
+            if (match != null) return match;
+        }
+        return null;
     }
 
     private static boolean calledFromDragEnd() {
