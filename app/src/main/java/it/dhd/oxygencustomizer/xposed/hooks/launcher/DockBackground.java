@@ -19,6 +19,8 @@ import com.android.launcher3.uioverrides.states.blurdrawable.IBlurBaseController
 import com.android.launcher3.uioverrides.states.blurdrawable.LayerBlurDrawable;
 import com.android.launcher3.uioverrides.states.blurdrawable.OplusBlurProperties;
 
+import java.lang.reflect.Method;
+
 import io.github.libxposed.api.XposedModuleInterface;
 import it.dhd.oxygencustomizer.xposed.XposedMods;
 import it.dhd.oxygencustomizer.xposed.utils.toolkit.Logger;
@@ -37,6 +39,7 @@ public class DockBackground extends XposedMods {
     private OplusBlurProperties mBlurProp = null;
     private Class<?> mBlurPropertiesCompanion = null;
     private IBlurBaseController mBlurController = null;
+    private Method mSetBlurParams = null;
     private Drawable mBlurBackground = null;
 
     public DockBackground(Context context) {
@@ -185,8 +188,32 @@ public class DockBackground extends XposedMods {
         }
         BlurUtils.BlendColorParams colors = BlurUtils.getBlurColorParams(context);
         mBlurController.setBlurCornerRadius(dp2px(mContext, mDockBackgroundRadius), false, null, true);
-        mBlurController.setBlurParams(mDockBackgroundBlurAmount, 2, colors.getBlendColor(), colors.getMixColor());
-        mBlurController.setIgnorePageScrollBlurAnim(true);
+        applyBlurParams(mBlurController, 2, colors.getBlendColor(), colors.getMixColor());
+        Object blurDrawable = callMethod(mBlurController, "getBlurDrawable");
+        if (blurDrawable != null) {
+            callMethod(blurDrawable, "setIgnorePageScrollBlurAnim", true);
+        }
+    }
+
+    private void applyBlurParams(IBlurBaseController controller, int mode, int blendColor, int mixColor) {
+        if (mSetBlurParams == null) {
+            for (Method m : controller.getClass().getMethods()) {
+                if (m.getName().equals("setBlurParams") && (m.getParameterCount() == 3 || m.getParameterCount() == 4)) {
+                    mSetBlurParams = m;
+                    break;
+                }
+            }
+            if (mSetBlurParams == null) return;
+        }
+        try {
+            if (mSetBlurParams.getParameterCount() == 4) {
+                mSetBlurParams.invoke(controller, mDockBackgroundBlurAmount, mode, blendColor, mixColor);
+            } else {
+                mSetBlurParams.invoke(controller, mode, blendColor, mixColor);
+            }
+        } catch (Throwable t) {
+            log(t);
+        }
     }
 
     @Override

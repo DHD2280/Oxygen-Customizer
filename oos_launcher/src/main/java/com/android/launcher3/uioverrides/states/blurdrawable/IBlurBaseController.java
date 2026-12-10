@@ -11,9 +11,4 @@ public abstract class IBlurBaseController {
 
     public abstract IBlurBaseController setBlurCornerRadius(float radius, boolean isFolder, ItemInfo itemInfo, boolean z);
 
-    public abstract IBlurBaseController setBlurParams(int blurRadius, int colorMode, int blendColor, int mixColor);
-
-    public final void setIgnorePageScrollBlurAnim(boolean ignore) {
-        throw new UnsupportedOperationException("Stub!");
-    }
 }
