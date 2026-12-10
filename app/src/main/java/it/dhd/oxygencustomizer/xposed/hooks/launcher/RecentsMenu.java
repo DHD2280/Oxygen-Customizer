@@ -17,7 +17,6 @@ import com.android.launcher3.BaseDraggingActivity;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.popup.SystemShortcut;
 import com.android.quickstep.TaskShortcutFactory;
-import com.android.quickstep.views.TaskView;
 
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
@@ -26,13 +25,16 @@ import java.lang.reflect.Modifier;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 import io.github.libxposed.api.XposedModuleInterface;
 import io.github.neonorbit.dexplore.DexFactory;
 import io.github.neonorbit.dexplore.Dexplore;
 import io.github.neonorbit.dexplore.filter.ClassFilter;
 import io.github.neonorbit.dexplore.filter.DexFilter;
+import io.github.neonorbit.dexplore.filter.ReferenceTypes;
+import io.github.neonorbit.dexplore.reference.FieldRefData;
 import io.github.neonorbit.dexplore.result.ClassData;
 import it.dhd.oxygencustomizer.R;
 import it.dhd.oxygencustomizer.xposed.XposedMods;
@@ -43,6 +45,7 @@ import it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectedClass;
 public class RecentsMenu extends XposedMods {
 
     private static final String listenPackage = LAUNCHER;
+    private static final String TASK_CLASS = "com.android.systemui.shared.recents.model.Task";
 
     @Override
     public void initResources() {
@@ -115,15 +118,29 @@ public class RecentsMenu extends XposedMods {
         }
 
         Dexplore dexplore = DexFactory.load(PRParam.getApplicationInfo().sourceDir);
-        ClassFilter holderFilter = ClassFilter.builder()
+        Set<String> holders = new LinkedHashSet<>();
+        ClassFilter sourceFilter = ClassFilter.builder()
                 .setSourceNames("OplusTaskOverlayFactory.kt")
                 .build();
-        List<ClassData> candidates = dexplore.findClasses(DexFilter.MATCH_ALL, holderFilter, -1);
+        for (ClassData candidate : dexplore.findClasses(DexFilter.MATCH_ALL, sourceFilter, -1)) {
+            holders.add(candidate.getClazz());
+        }
+        ClassFilter tagFilter = ClassFilter.builder()
+                .setReferenceTypes(ReferenceTypes.builder().addString().addField().build())
+                .setReferenceFilter(pool -> pool.stringsContain("OplusTaskOverlayFactory"))
+                .build();
+        for (ClassData candidate : dexplore.findClasses(DexFilter.MATCH_ALL, tagFilter, -1)) {
+            holders.add(candidate.getClazz());
+            for (FieldRefData field : candidate.getReferencePool().getFieldSection()) {
+                holders.add(field.getDeclaringClass());
+            }
+        }
 
         Object killFactory = createKillFactory(factoryInterface, classLoader);
         int patched = 0;
-        for (ClassData candidate : candidates) {
-            Class<?> holder = candidate.loadClass(classLoader);
+        for (String holderName : holders) {
+            Class<?> holder = findClassIfExists(holderName, classLoader);
+            if (holder == null) continue;
             for (Field field : holder.getDeclaredFields()) {
                 if (!Modifier.isStatic(field.getModifiers()) || field.getType().getComponentType() != factoryInterface)
                     continue;
@@ -170,10 +187,10 @@ public class RecentsMenu extends XposedMods {
         View taskView = null;
         Object task = null;
         for (Field f : taskContainer.getClass().getDeclaredFields()) {
-            if (taskView == null && TaskView.class.isAssignableFrom(f.getType())) {
+            if (taskView == null && isTaskView(f.getType())) {
                 f.setAccessible(true);
                 taskView = (View) f.get(taskContainer);
-            } else if (task == null && f.getType().getName().equals("com.android.systemui.shared.recents.model.Task")) {
+            } else if (task == null && f.getType().getName().equals(TASK_CLASS)) {
                 f.setAccessible(true);
                 task = f.get(taskContainer);
             }
@@ -184,6 +201,15 @@ public class RecentsMenu extends XposedMods {
         }
         String packageName = (String) callMethod(task, "getPackageName");
         return new KillShortcut(activity, itemInfo, taskView, packageName);
+    }
+
+    private static boolean isTaskView(Class<?> type) {
+        if (!View.class.isAssignableFrom(type)) return false;
+        try {
+            return type.getMethod("getTask").getReturnType().getName().equals(TASK_CLASS);
+        } catch (NoSuchMethodException e) {
+            return false;
+        }
     }
 
     @Override
