@@ -4,6 +4,7 @@ import static it.dhd.oxygencustomizer.OxygenCustomizer.getAppContext;
 import static it.dhd.oxygencustomizer.utils.ModuleConstants.TEMP_MODULE_DIR;
 
 import android.annotation.SuppressLint;
+import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.AssetManager;
@@ -23,6 +24,9 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.List;
 
 public class FileUtil {
 
@@ -146,12 +150,47 @@ public class FileUtil {
     }
 
     public static boolean moveToOCHiddenDir(String source, String destination) {
+        try {
+            File target = new File(destination);
+            File parent = target.getParentFile();
+            if (parent != null && !parent.isDirectory() && !parent.mkdirs()) throw new IOException();
+            Files.move(Paths.get(source), target.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            return true;
+        } catch (Throwable ignored) {
+        }
         return Shell.cmd(
                 new String[]{
                         "mkdir -p " + Constants.XPOSED_RESOURCE_TEMP_DIR,
                         "rm -f \"" + destination + "\"",
                         "mv -f \"" + source + "\" \"" + destination + "\""}
                 ).exec().isSuccess();
+    }
+
+    public static int saveQsShowcasePhotos(Intent data) {
+        List<String> paths = new ArrayList<>();
+        ClipData clipData = data.getClipData();
+        if (clipData != null) {
+            for (int i = 0; i < clipData.getItemCount(); i++) {
+                String path = getRealPath(clipData.getItemAt(i).getUri());
+                if (path != null) paths.add(path);
+            }
+        } else if (data.getData() != null) {
+            String path = getRealPath(data.getData());
+            if (path != null) paths.add(path);
+        }
+        if (paths.isEmpty()) return 0;
+        File[] old = new File(Constants.XPOSED_RESOURCE_TEMP_DIR).listFiles((dir, name) ->
+                name.startsWith("qs_photo_") && name.endsWith(".png"));
+        if (old != null) {
+            for (File file : old) {
+                if (!file.delete()) Shell.cmd("rm -f \"" + file.getAbsolutePath() + "\"").exec();
+            }
+        }
+        int count = 0;
+        for (String path : paths) {
+            if (moveToOCHiddenDir(path, String.format(Constants.QS_PHOTO_SHOWCASE_FILES, count))) count++;
+        }
+        return count;
     }
 
     public static void launchFilePicker(ActivityResultLauncher<Intent> launcher, String type) {

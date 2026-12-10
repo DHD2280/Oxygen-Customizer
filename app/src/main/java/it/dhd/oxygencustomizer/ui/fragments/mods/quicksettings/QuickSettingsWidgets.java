@@ -10,13 +10,12 @@ import static it.dhd.oxygencustomizer.utils.Constants.ACTIONS_QS_PHOTO_CHANGED;
 import static it.dhd.oxygencustomizer.utils.Constants.Preferences.QsWidgetsPrefs.QS_WIDGETS_LIST;
 import static it.dhd.oxygencustomizer.utils.Constants.Preferences.QsWidgetsPrefs.QS_WIDGETS_SWITCH;
 import static it.dhd.oxygencustomizer.utils.Constants.QS_PHOTO_DIR;
-import static it.dhd.oxygencustomizer.utils.Constants.QS_PHOTO_SHOWCASE_FILES;
 import static it.dhd.oxygencustomizer.utils.FileUtil.getRealPath;
 import static it.dhd.oxygencustomizer.utils.FileUtil.launchFilePicker;
 import static it.dhd.oxygencustomizer.utils.FileUtil.moveToOCHiddenDir;
+import static it.dhd.oxygencustomizer.utils.FileUtil.saveQsShowcasePhotos;
 
 import android.annotation.SuppressLint;
-import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -366,29 +365,9 @@ public class QuickSettingsWidgets extends BaseFragment {
             result -> {
                 if (result.getResultCode() == RESULT_OK) {
                     Intent data = result.getData();
-                    if (data == null || data.getClipData() == null) {
+                    if (data == null || saveQsShowcasePhotos(data) == 0) {
                         Toast.makeText(requireContext(), "Something went wrong", Toast.LENGTH_SHORT).show();
                         return;
-                    }
-                    List<String> pathList = new ArrayList<>();
-                    if (data.getClipData() != null) {
-                        ClipData clipData = data.getClipData();
-                        for (int i = 0; i < clipData.getItemCount(); i++) {
-                            Uri uri = clipData.getItemAt(i).getUri();
-                            String path = getRealPath(uri);
-                            if (path != null) {
-                                pathList.add(path);
-                            }
-                        }
-                    }
-
-                    int i = 0;
-                    for (String path : pathList) {
-                        String destination = String.format(QS_PHOTO_SHOWCASE_FILES, i);
-
-                        if (moveToOCHiddenDir(path, destination)) {
-                            i++;
-                        }
                     }
                     Intent updateImage = new Intent(ACTIONS_QS_PHOTO_CHANGED);
                     requireContext().sendBroadcast(updateImage);
