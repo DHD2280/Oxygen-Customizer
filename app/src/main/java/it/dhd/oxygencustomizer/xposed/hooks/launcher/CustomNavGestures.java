@@ -44,6 +44,7 @@ import android.widget.Toast;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -221,12 +222,12 @@ public class CustomNavGestures extends XposedMods {
             mBroadcastRegistered = true;
         }
 
-        OplusInputInterceptHelper = ReflectedClass.of("com.oplus.quickstep.gesture.helper.OplusInputInterceptHelper");
+        OplusInputInterceptHelper = ReflectedClass.ofIfPossible("com.oplus.quickstep.gesture.helper.OplusInputInterceptHelper");
         ReflectedClass OtherActivityInputConsumerClass = ReflectedClass.ofIfPossible("com.android.quickstep.inputconsumers.OtherActivityInputConsumer"); //When apps are open
         ReflectedClass OplusOverviewInputConsumerImpl = ReflectedClass.ofIfPossible("com.android.quickstep.inputconsumers.OplusOverviewInputConsumerImpl"); //When on Home screen and Recents
         ReflectedClass OplusBaseTouchInteractionService = ReflectedClass.ofIfPossible("com.android.quickstep.OplusBaseTouchInteractionService");
         ReflectedClass SystemUiProxyClass = ReflectedClass.ofIfPossible("com.android.quickstep.SystemUiProxy");
-        ReflectedClass RecentTasksListClass = ReflectedClass.of("com.android.quickstep.RecentTasksList");
+        ReflectedClass RecentTasksListClass = ReflectedClass.ofIfPossible("com.android.quickstep.RecentTasksList");
         ReflectedClass ISystemUiProxy = ReflectedClass.ofIfPossible("com.android.systemui.shared.recents.ISystemUiProxy");
         ReflectedClass MainThreadInitializedObject = ReflectedClass.ofIfPossible("com.android.launcher3.util.MainThreadInitializedObject");
         ReflectedClass TouchInteractionService = ReflectedClass.ofIfPossible("com.android.quickstep.TouchInteractionService");
@@ -279,31 +280,23 @@ public class CustomNavGestures extends XposedMods {
                     onMotionEvent(param, false);
                 });
 
-        Method entry = null;
-        if (OplusBaseTouchInteractionService.getClazz() != null) {
-            for (Method m : OplusBaseTouchInteractionService.getClazz().getDeclaredMethods()) {
-                if (m.getParameterCount() == 1
-                        && m.getParameterTypes()[0] == android.view.InputEvent.class
-                        && m.getReturnType() == void.class
-                        && !m.isBridge() && !m.isSynthetic()) {
-                    entry = m;
-                    break;
-                }
-            }
-            if (entry != null) {
-                ReflectedClass.of(entry.getDeclaringClass())
-                        .before(entry)
-                        .run(param -> {
-                            InputEvent ev = (InputEvent) param.args[0];
-                            if (ev instanceof MotionEvent) {
-                                onMotionEventRaw(param, (MotionEvent) ev, param.thisObject);
-                            }
-                        });
-            }
+        Class<?> touchServiceClass = OplusBaseTouchInteractionService.getClazz() != null
+                ? OplusBaseTouchInteractionService.getClazz()
+                : TouchInteractionService.getClazz();
+        Method entry = findInputEventEntry(touchServiceClass);
+        if (entry != null) {
+            ReflectedClass.of(entry.getDeclaringClass())
+                    .before(entry)
+                    .run(param -> {
+                        InputEvent ev = (InputEvent) param.args[0];
+                        if (ev instanceof MotionEvent) {
+                            onMotionEventRaw(param, (MotionEvent) ev, param.thisObject);
+                        }
+                    });
         }
 
 
-        ReflectedClass OplusAbsOverviewProxyImpl = ReflectedClass.of("com.oplus.quickstep.proxy.OplusAbsOverviewProxyImpl");
+        ReflectedClass OplusAbsOverviewProxyImpl = ReflectedClass.ofIfPossible("com.oplus.quickstep.proxy.OplusAbsOverviewProxyImpl");
         if (OplusAbsOverviewProxyImpl.getClazz() != null) {
             OplusAbsOverviewProxyImpl
                     .before("switchPreApp")
@@ -321,6 +314,21 @@ public class CustomNavGestures extends XposedMods {
                     });
         }
 
+    }
+
+    private static Method findInputEventEntry(Class<?> start) {
+        for (Class<?> c = start; c != null && c != Object.class; c = c.getSuperclass()) {
+            for (Method m : c.getDeclaredMethods()) {
+                if (m.getParameterCount() == 1
+                        && m.getParameterTypes()[0] == InputEvent.class
+                        && m.getReturnType() == void.class
+                        && !Modifier.isStatic(m.getModifiers())
+                        && !m.isBridge() && !m.isSynthetic()) {
+                    return m;
+                }
+            }
+        }
+        return null;
     }
 
     private void installSetProxyHook(Class<?> cls) {
@@ -603,6 +611,8 @@ public class CustomNavGestures extends XposedMods {
         }
     }
 
+    private static final List<String> KNOWN_CONSUMER_FIELDS = Arrays.asList("A", "H");
+
     private Field resolveConsumerField(Class<?> tisClass) {
         if (mConsumerFieldResolved) return mConsumerField;
         mConsumerFieldResolved = true;
@@ -610,10 +620,10 @@ public class CustomNavGestures extends XposedMods {
         List<Field> candidates = new ArrayList<>();
         for (Class<?> c = tisClass; c != null && c != Object.class; c = c.getSuperclass()) {
             for (Field f : c.getDeclaredFields()) {
-                if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
+                if (Modifier.isStatic(f.getModifiers())) continue;
                 if (!isInputConsumerType(f.getType())) continue;
                 f.setAccessible(true);
-                if (f.getName().equals("A")) { // known mConsumer on current build
+                if (KNOWN_CONSUMER_FIELDS.contains(f.getName())) { // known mConsumer on current build
                     return mConsumerField = f;
                 }
                 candidates.add(f);
