@@ -1,3 +1,29 @@
+**beta-214**  
+- Fixed startedWakingUp on COS17  
+- Fixed dock background for COS17.0.1.201  
+- Fixed custom nav gestures for COS17.0.1.201  
+- Fixed diable previous task for COS17.0.1.201  
+- Fixed kill shortcut in recents for COS17.0.1.201  
+- Fixed replace lock with kill for COS17.0.1.201  
+- Fixed notification style on boot  
+- Preserve scheduled dark mode (auto/custom) across doubleToggleDarkMode  
+- Don't overwrite stock QS header/media text colors when disabled (fixes black text on OOS/ColorOS 17 light mode)  
+- Added third-party widgets support to natove lockscreen widgets  
+- Add third-party Android widgets to native lockscreen widget picker (OOS/ColorOS 16+)  
+- Fixed launcher layout and OTA Card preferences  
+- Fixed launcher layout and OTA card mods applying before being enabled  
+- Improved Now Bar power consumption  
+- Improved Album Art on lockscreen power consumption  
+- Improved pulse power consumption  
+- Added Quick Settings theming feature  
+- Added all new Lockscreen Designer for COS17  
+- Use new COUIIntentSeekBar for Now Bar Music Player on COS17  
+- Fixed Now Bar Music Player gray blur on COS17  
+- Added idle album art for Now Playing Widget  
+- Improved affordance hiding and showing with Now Bar  
+- Disable stock notification capsule when Now Bar enabled  
+- Improved custom clock on OOS16 and COS17  
+  
 **beta-213**  
 - Added charging voltage and remaining time on Now Bar Battery  
 - Fixed depth wallpaper also in AOD  
