@@ -508,9 +508,15 @@ public class Buttons extends FrameworkMods {
                     .before("startedWakingUp")
                     .run(param -> {
                         if (!holdVolumeToTorch) return;
-                        int r = (int) param.args[param.args.length - 1];
+                        Integer r = null;
+                        for (int i = param.args.length - 1; i >= 0; i--) {
+                            if (param.args[i] instanceof Integer) {
+                                r = (Integer) param.args[i];
+                                break;
+                            }
+                        }
 
-                        if (r == 1) {
+                        if (r != null && r == 1) {
                             wakeTime = SystemClock.uptimeMillis();
                         }
                     });
