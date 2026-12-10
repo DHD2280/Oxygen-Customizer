@@ -35,6 +35,7 @@ import android.widget.Toast;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -65,7 +66,6 @@ public class Launcher extends XposedMods {
     private boolean mDisablePreviousRecents = false;
     private boolean mReplaceLock = false;
     private boolean mDragEndHooked = false;
-    private boolean mSlideDragEnd = false;
     private boolean mCustomShelfBehavior = false;
     private int mShelfBehavior = 2;
     // 0 disable discover
@@ -352,7 +352,7 @@ public class Launcher extends XposedMods {
                     }
                 });
 
-        ReflectedClass FeatureOption = ReflectedClass.of("com.android.common.config.FeatureOption");
+        ReflectedClass FeatureOption = ReflectedClass.ofIfPossible("com.android.common.config.FeatureOption");
         FeatureOption
                 .before("isDockerMax5")
                 .run(param -> {
@@ -360,7 +360,7 @@ public class Launcher extends XposedMods {
                     param.setResult(false);
                 });
 
-        ReflectedClass AppFeatureUtils = ReflectedClass.of("com.android.common.util.AppFeatureUtils");
+        ReflectedClass AppFeatureUtils = ReflectedClass.ofIfPossible("com.android.common.util.AppFeatureUtils");
         AppFeatureUtils
                 .before("isSupportAutoFocusToNextPageInOverviewState")
                 .run(param -> {
@@ -477,25 +477,17 @@ public class Launcher extends XposedMods {
                     log("TaskViewTouchController: hooked " + onDragEnd);
                 });
 
-        ReflectedClass SlideController = ReflectedClass.ofIfPossible("com.android.quickstep.uioverrides.touchcontrollers.controller.SlideController");
-        SlideController
-                .before("onDragEnd")
-                .run(param -> mSlideDragEnd = mReplaceLock);
-        SlideController
-                .after("onDragEnd")
-                .run(param -> mSlideDragEnd = false);
-
         ReflectedClass.ReflectionConsumer killHook = param -> {
             if (!mReplaceLock) return;
 
             Object task = null;
             Object TaskView = param.args[0];
-            boolean shouldLock = mSlideDragEnd;
+            boolean shouldLock = false;
             try {
-                if (!shouldLock)
-                    shouldLock = (boolean) getAdditionalInstanceField(TaskView, "mShouldKill");
+                shouldLock = (boolean) getAdditionalInstanceField(TaskView, "mShouldKill");
             } catch (Throwable ignored) {
             }
+            if (!shouldLock) shouldLock = calledFromDragEnd();
 
             if (!shouldLock) return;
             param.setResult(null);
@@ -512,12 +504,20 @@ public class Launcher extends XposedMods {
 
 
         ReflectedClass OplusLockManager = ReflectedClass.ofIfPossible("com.oplus.quickstep.applock.OplusLockManager");
-        OplusLockManager
-                .before("unLockForPullDown")
-                .run(killHook);
-        OplusLockManager
-                .before("lockForPullDown")
-                .run(killHook);
+        if (OplusLockManager.getClazz() != null) {
+            OplusLockManager
+                    .before("unLockForPullDown")
+                    .run(killHook);
+            OplusLockManager
+                    .before("lockForPullDown")
+                    .run(killHook);
+        } else {
+            for (Method pullDown : findPullDownLockMethods()) {
+                ReflectedClass.of(pullDown.getDeclaringClass())
+                        .before(pullDown)
+                        .run(killHook);
+            }
+        }
 
 
         ReflectedClass LauncherClient = ReflectedClass.ofIfPossible("com.google.android.libraries.gsa.launcherclient.LauncherClient");
@@ -986,6 +986,38 @@ public class Launcher extends XposedMods {
             assistScreenSwitchObserverExp.onChange(true);
         if (shelfSupportAssistScreenObserver != null)
             shelfSupportAssistScreenObserver.onChange(true);
+    }
+
+    private static boolean calledFromDragEnd() {
+        for (StackTraceElement element : Thread.currentThread().getStackTrace()) {
+            if (element.getMethodName().equals("onDragEnd")) return true;
+        }
+        return false;
+    }
+
+    private List<Method> findPullDownLockMethods() {
+        List<Method> methods = new ArrayList<>();
+        Class<?> lockManager = findObfuscatedLockManager();
+        if (lockManager == null) return methods;
+        for (Method method : lockManager.getDeclaredMethods()) {
+            if (!Modifier.isStatic(method.getModifiers()) || method.getReturnType() != void.class)
+                continue;
+            Class<?>[] params = method.getParameterTypes();
+            if (params.length == 1 && View.class.isAssignableFrom(params[0])) methods.add(method);
+        }
+        return methods;
+    }
+
+    private static Class<?> findObfuscatedLockManager() {
+        for (char first = 'a'; first <= 'z'; first++) {
+            Class<?> clazz = ReflectedClass.ofIfPossible("com.oplus.quickstep.applock." + first).getClazz();
+            if (clazz == null) continue;
+            for (Method method : clazz.getDeclaredMethods()) {
+                if (method.getReturnType().getSimpleName().equals("IAppLockDataHandler"))
+                    return clazz;
+            }
+        }
+        return null;
     }
 
     @Override
