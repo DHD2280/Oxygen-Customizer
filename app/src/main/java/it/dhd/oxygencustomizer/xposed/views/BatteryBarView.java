@@ -120,7 +120,7 @@ public class BatteryBarView extends FrameLayout {
         chargingIndicatorView.setLayoutParams(charginLayoutParams());
         chargingIndicatorViewForCenter.setLayoutParams(charginLayoutParams());
 
-        refreshColors(barView.getWidth(), barView.getHeight());
+        refreshColors(getWidth(), barHeight);
         mDrawable.invalidateSelf();
     }
 
@@ -134,7 +134,7 @@ public class BatteryBarView extends FrameLayout {
     @Override
     public void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
-        refreshLayout();
+        post(this::refreshLayout);
     }
 
     private void startChargingAnimation() {
