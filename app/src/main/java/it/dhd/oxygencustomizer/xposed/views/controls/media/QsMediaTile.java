@@ -10,6 +10,7 @@ import static it.dhd.oxygencustomizer.xposed.hooks.systemui.OpUtils.getIconLight
 import static it.dhd.oxygencustomizer.xposed.hooks.systemui.OpUtils.getPrimaryColor;
 import static it.dhd.oxygencustomizer.xposed.hooks.systemui.OpUtils.isMediaIconNeedUseLightColor;
 import static it.dhd.oxygencustomizer.xposed.utils.QsTileHelper.getMediaPanelRadius;
+import static it.dhd.oxygencustomizer.xposed.utils.ViewHelper.dp2px;
 import static it.dhd.oxygencustomizer.xposed.utils.toolkit.Logger.log;
 import static it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectionHelpers.callMethod;
 
@@ -20,6 +21,7 @@ import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.PorterDuff;
+import android.graphics.Rect;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -29,6 +31,7 @@ import android.os.SystemClock;
 import android.text.TextUtils;
 import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
+import android.view.TouchDelegate;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -341,6 +344,16 @@ public class QsMediaTile extends LinearLayout implements QsMediaTileI {
         setupViews();
     }
 
+    private void expandDeviceTouchArea(View header, View deviceParent) {
+        Rect area = new Rect();
+        mDeviceIcon.getHitRect(area);
+        area.offset(deviceParent.getLeft(), deviceParent.getTop());
+        int extra = dp2px(mContext, 14);
+        area.inset(-extra, -extra);
+        area.intersect(0, 0, header.getWidth(), header.getHeight());
+        header.setTouchDelegate(new TouchDelegate(area, mDeviceIcon));
+    }
+
     private void setupViews() {
         mAppIcon = (ImageView) ViewHelper.findViewWithTag(this, "app_icon");
 
@@ -354,6 +367,8 @@ public class QsMediaTile extends LinearLayout implements QsMediaTileI {
         mDeviceIcon.setLayoutParams(mDeviceParent.getLayoutParams());
         mDeviceIcon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         mDeviceParent.addView(mDeviceIcon);
+        View header = (View) mDeviceParent.getParent();
+        header.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> expandDeviceTouchArea(header, mDeviceParent));
 
         mTitle = (TextView) ViewHelper.findViewWithTag(this, "media_panel_title");
         mText = (TextView) ViewHelper.findViewWithTag(this, "media_panel_text");
