@@ -10,6 +10,7 @@ import static it.dhd.oxygencustomizer.utils.Constants.Preferences.Statusbar.STAT
 import static it.dhd.oxygencustomizer.utils.Constants.Preferences.Statusbar.STATUSBAR_PADDING_SIDE;
 import static it.dhd.oxygencustomizer.utils.Constants.Preferences.Statusbar.STATUSBAR_PADDING_TOP;
 import static it.dhd.oxygencustomizer.xposed.XPrefs.Xprefs;
+import static it.dhd.oxygencustomizer.xposed.hooks.systemui.ControllersProvider.getActivityStarterExternal;
 import static it.dhd.oxygencustomizer.xposed.hooks.systemui.QsStyleObserver.isSeparateStyle;
 import static it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectionHelpers.callMethod;
 import static it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectionHelpers.callStaticMethod;
@@ -119,7 +120,6 @@ public class StatusbarMods extends XposedMods {
     // Padding Vars
     private static String QSExpandMethodName;
     private float mTopPad;
-    private Object mActivityStarter;
     private Class<?> NotificationIconAreaController;
     private ReflectedClass ScalingDrawableWrapper = null;
     private Object mNotificationIconAreaController = null;
@@ -203,16 +203,8 @@ public class StatusbarMods extends XposedMods {
                 "com.android.systemui.statusbar.phone.NotificationPanelViewController");
         ReflectedClass PhoneStatusBarView = ReflectedClass.of("com.android.systemui.statusbar.phone.PhoneStatusBarView");
         ReflectedClass PhoneStatusBarViewControllerClass = ReflectedClass.of("com.android.systemui.statusbar.phone.PhoneStatusBarViewController");
-        ReflectedClass QSSecurityFooterUtilsClass = ReflectedClass.of("com.android.systemui.qs.QSSecurityFooterUtils",
-                "com.android.systemui.qs.QSSecurityFooter");
         ReflectedClass QuickStatusBarHeaderClass = ReflectedClass.of("com.oplus.systemui.qs.OplusQuickStatusBarHeader",
                 "com.android.systemui.qs.QuickStatusBarHeader");
-
-        QSSecurityFooterUtilsClass
-                .afterConstruction()
-                .run(param -> {
-                    mActivityStarter = getObjectField(param.thisObject, "mActivityStarter");
-                });
 
         final ClickListener clickListener = new ClickListener();
 
@@ -507,12 +499,29 @@ public class StatusbarMods extends XposedMods {
     }
 
     private void openOxygenCustomizer() {
-        Intent intent = mContext.getPackageManager().getLaunchIntentForPackage(BuildConfig.APPLICATION_ID);
-        callMethod(mActivityStarter, "postStartActivityDismissingKeyguard", intent, 0 /* dismissShade */);
+        startActivityDismissingKeyguard(mContext.getPackageManager().getLaunchIntentForPackage(BuildConfig.APPLICATION_ID));
     }
 
     private void showBatteryPage() {
-        callMethod(mActivityStarter, "postStartActivityDismissingKeyguard", new Intent(Build.VERSION.SDK_INT >= 37 ? Settings.ACTION_BATTERY_SAVER_SETTINGS : Intent.ACTION_POWER_USAGE_SUMMARY), 0);
+        startActivityDismissingKeyguard(new Intent(Build.VERSION.SDK_INT >= 37 ? Settings.ACTION_BATTERY_SAVER_SETTINGS : Intent.ACTION_POWER_USAGE_SUMMARY));
+    }
+
+    private void startActivityDismissingKeyguard(Intent intent) {
+        if (intent == null) return;
+        Object starter = getActivityStarterExternal();
+        try {
+            if (starter != null) {
+                callMethod(starter, "postStartActivityDismissingKeyguard", intent, 0);
+                return;
+            }
+        } catch (Throwable t) {
+            log(t);
+        }
+        try {
+            mContext.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Throwable t) {
+            log(t);
+        }
     }
     //endregion
 
