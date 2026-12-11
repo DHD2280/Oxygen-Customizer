@@ -11,6 +11,8 @@ import static it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectionHelpers.get
 import android.content.Context;
 import android.view.ViewGroup;
 
+import java.lang.reflect.Method;
+
 import io.github.libxposed.api.XposedModuleInterface;
 import it.dhd.oxygencustomizer.xposed.XposedMods;
 import it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectedClass;
@@ -23,6 +25,7 @@ public class InfiniteScroll extends XposedMods {
 
     private ReflectedClass mWorkspaceClass = null;
     private Object mNormalState = null;
+    private boolean mInterceptReturnsBoolean = true;
 
     public InfiniteScroll(Context context) {
         super(context);
@@ -44,9 +47,13 @@ public class InfiniteScroll extends XposedMods {
         }
         mNormalState = getStaticObjectField(mLauncherState.getClazz(), "NORMAL");
 
-        ReflectedClass OplusPagedViewImpl = ReflectedClass.ofIfPossible("com.android.launcher.OplusPagedViewImpl");
+        Class<?> pagedViewImpl = findInterceptClass(mWorkspaceClass.getClazz());
+        if (pagedViewImpl == null) {
+            log("interceptUpEventWhenDragged not found");
+            return;
+        }
 
-        OplusPagedViewImpl
+        ReflectedClass.of(pagedViewImpl)
                 .before("interceptUpEventWhenDragged")
                 .run(param -> {
                     if (!mInfiniteScroll || param.args.length != 7) return;
@@ -55,12 +62,28 @@ public class InfiniteScroll extends XposedMods {
                                 (int) param.args[0], (float) param.args[2],
                                 (boolean) param.args[4], (boolean) param.args[5], (boolean) param.args[6]);
                         if (target == null) return;
+                        try {
+                            callMethod(param.thisObject, "resetTouchState");
+                        } catch (Throwable ignored) {
+                        }
                         callMethod(param.thisObject, "snapToPage", target);
-                        param.setResult(true);
+                        param.setResult(mInterceptReturnsBoolean ? Boolean.TRUE : null);
                     } catch (Throwable t) {
                         log(t);
                     }
                 });
+    }
+
+    private Class<?> findInterceptClass(Class<?> start) {
+        for (Class<?> c = start; c != null && c != Object.class; c = c.getSuperclass()) {
+            for (Method m : c.getDeclaredMethods()) {
+                if (m.getName().equals("interceptUpEventWhenDragged") && m.getParameterCount() == 7) {
+                    mInterceptReturnsBoolean = m.getReturnType() == boolean.class;
+                    return c;
+                }
+            }
+        }
+        return null;
     }
 
     private Integer getWrapTarget(Object pagedView, int velocity, float delta,
