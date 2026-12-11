@@ -6,12 +6,16 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 
 import java.util.ArrayList;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import io.github.libxposed.api.XposedModuleInterface;
 import it.dhd.oxygencustomizer.xposed.XposedMods;
 import it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectedClass;
 
 public class MediaPlayerObserver extends XposedMods {
+
+    private static final Map<Class<?>, Boolean> mDetailsSupport = new ConcurrentHashMap<>();
 
     private static final String listenPackage = SYSTEM_UI;
 
@@ -49,7 +53,9 @@ public class MediaPlayerObserver extends XposedMods {
                     "com.oplus.systemui.qs.media.OplusQsMediaPanelView");
             OplusQsMediaPanelView
                     .after("bindTitleAndText")
-                    .run(param -> bindMediaData(param.args[0]));
+                    .run(param -> {
+                        if (hasMediaDetails(param.args[0])) bindMediaData(param.args[0]);
+                    });
             OplusQsMediaPanelView
                     .after("bindMediaData")
                     .run(param -> {
@@ -78,6 +84,18 @@ public class MediaPlayerObserver extends XposedMods {
         } catch (Throwable t) {
             log(t);
         }
+    }
+
+    private static boolean hasMediaDetails(Object mediaData) {
+        if (mediaData == null) return true;
+        return mDetailsSupport.computeIfAbsent(mediaData.getClass(), c -> {
+            try {
+                c.getMethod("getPackageName");
+                return true;
+            } catch (NoSuchMethodException ignored) {
+                return false;
+            }
+        });
     }
 
     private void bindMediaData(Object mediaData) {
