@@ -803,32 +803,8 @@ public class Launcher extends XposedMods {
         ClassLoader classLoader = PRParam.getClassLoader();
         Dexplore dexplore = DexFactory.load(PRParam.getApplicationInfo().sourceDir);
 
-        ClassFilter adapterFilter = ClassFilter.builder()
-                .setClasses("com.android.launcher.togglebar.adapter.ToggleBarDialogLayoutAdapter")
-                .build();
-        MethodFilter adapterConstructorFilter = MethodFilter.builder()
-                .setMethodNames("<init>")
-                .setReferenceTypes(ReferenceTypes.builder().addMethodWithDetails().build())
-                .build();
-        MethodData adapterConstructor = dexplore.findMethod(adapterFilter, adapterConstructorFilter);
-        if (adapterConstructor == null) {
-            log("ToggleBarDialogLayoutAdapter constructor not found");
-            return;
-        }
-
-        MethodRefData supportLayoutRef = null;
-        for (MethodRefData ref : adapterConstructor.getReferencePool().getMethodSection()) {
-            if (!ref.getParameterTypes().isEmpty() || !ArrayList.class.getName().equals(ref.getReturnType()))
-                continue;
-            ClassFilter uiConfigFilter = ClassFilter.builder()
-                    .setClasses(ref.getDeclaringClass())
-                    .setSourceNames("UiConfig.java")
-                    .build();
-            if (dexplore.findClass(uiConfigFilter) != null) {
-                supportLayoutRef = ref;
-                break;
-            }
-        }
+        MethodRefData supportLayoutRef = findSupportLayoutFromAdapter(dexplore);
+        if (supportLayoutRef == null) supportLayoutRef = findSupportLayoutFromLayoutCompat(dexplore);
         if (supportLayoutRef == null) {
             log("UiConfig.getSupportLayout not found");
             return;
@@ -862,6 +838,56 @@ public class Launcher extends XposedMods {
                 .run(param -> {
                     if (mRearrangeHome) param.setResult(true);
                 });
+    }
+
+    private MethodRefData findSupportLayoutFromAdapter(Dexplore dexplore) {
+        ClassFilter adapterFilter = ClassFilter.builder()
+                .setClasses("com.android.launcher.togglebar.adapter.ToggleBarDialogLayoutAdapter")
+                .build();
+        MethodFilter adapterConstructorFilter = MethodFilter.builder()
+                .setMethodNames("<init>")
+                .setReferenceTypes(ReferenceTypes.builder().addMethodWithDetails().build())
+                .build();
+        MethodData adapterConstructor = dexplore.findMethod(adapterFilter, adapterConstructorFilter);
+        if (adapterConstructor == null) return null;
+
+        for (MethodRefData ref : adapterConstructor.getReferencePool().getMethodSection()) {
+            if (!ref.getParameterTypes().isEmpty() || !ArrayList.class.getName().equals(ref.getReturnType()))
+                continue;
+            ClassFilter uiConfigFilter = ClassFilter.builder()
+                    .setClasses(ref.getDeclaringClass())
+                    .setSourceNames("UiConfig.java")
+                    .build();
+            if (dexplore.findClass(uiConfigFilter) != null) return ref;
+        }
+        return null;
+    }
+
+    private MethodRefData findSupportLayoutFromLayoutCompat(Dexplore dexplore) {
+        ClassData compat = dexplore.findClass(ClassFilter.builder()
+                .setClasses("com.android.launcher.backup.backrestore.restore.OplusLayoutCompatManager")
+                .setReferenceTypes(ReferenceTypes.builder().addMethodWithDetails().build())
+                .build());
+        if (compat == null) return null;
+        for (MethodRefData ref : compat.getReferencePool().getMethodSection()) {
+            if (!List.of("int", "int").equals(ref.getParameterTypes()) || !"boolean".equals(ref.getReturnType()))
+                continue;
+            MethodData isSupport = dexplore.findMethod(
+                    ClassFilter.builder().setClasses(ref.getDeclaringClass()).build(),
+                    MethodFilter.builder()
+                            .setMethodNames(ref.getName())
+                            .setParamList(List.of("int", "int"))
+                            .setReferenceTypes(ReferenceTypes.builder().addMethodWithDetails().build())
+                            .build());
+            if (isSupport == null) continue;
+            for (MethodRefData inner : isSupport.getReferencePool().getMethodSection()) {
+                if (ref.getDeclaringClass().equals(inner.getDeclaringClass()) && inner.getParameterTypes().isEmpty()
+                        && ArrayList.class.getName().equals(inner.getReturnType())) {
+                    return inner;
+                }
+            }
+        }
+        return null;
     }
 
     private void hookPredefinedDeviceProfiles() {
