@@ -469,7 +469,7 @@ public class PreferenceHelper {
             case "folder_max_rows", "folder_max_columns", "rearrange_preview" -> {
                 return instance.mPreferences.getBoolean("rearrange_folder", false);
             }
-            case "drawer_columns" -> {
+            case "drawer_columns_new" -> {
                 return instance.mPreferences.getBoolean("rearrange_drawer", false);
             }
             case "launcher_columns", "launcher_rows" -> {

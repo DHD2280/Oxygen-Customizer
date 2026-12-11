@@ -104,7 +104,7 @@ public class Launcher extends XposedMods {
 
         mFolderRows = Xprefs.getSliderInt("folder_max_rows", 3);
         mFolderColumns = Xprefs.getSliderInt("folder_max_columns", 3);
-        mDrawerColumns = Xprefs.getSliderInt("drawer_columns", 4);
+        mDrawerColumns = Xprefs.getSliderInt("drawer_columns_new", 4);
         mMaxRows = Xprefs.getSliderInt("launcher_rows", 6);
         mMaxColumns = Xprefs.getSliderInt("launcher_columns", 5);
         mForceDockAsColumns = Xprefs.getBoolean("force_dock_as_columns", false);

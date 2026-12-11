@@ -21,15 +21,14 @@
             android:title="@string/launcher_drawer_edit_columns"
             app:iconSpaceReserved="false" />
 
-        <it.dhd.oneplusui.preference.OplusSliderPreference
+        <it.dhd.oneplusui.preference.OplusSectionSeekbarPreference
+            android:defaultValue="4"
             android:dependency="rearrange_drawer"
-            android:key="drawer_columns"
-            android:title="@string/drawer_columns"
-            app:defaultValue="4"
-            app:iconSpaceReserved="false"
-            app:maxVal="7"
-            app:minVal="3"
-            app:tickInterval="1" />
+            android:key="drawer_columns_new"
+            android:max="7"
+            android:min="3"
+            android:title="@string/launcher_columns"
+            app:showSeekBarValue="true" />
 
         <it.dhd.oneplusui.preference.OplusSwitchPreference
             android:defaultValue="false"
