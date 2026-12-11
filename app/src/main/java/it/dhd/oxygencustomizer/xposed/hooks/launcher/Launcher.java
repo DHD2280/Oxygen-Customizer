@@ -22,6 +22,7 @@ import android.content.pm.PackageManager;
 import android.database.ContentObserver;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Process;
@@ -403,23 +404,25 @@ public class Launcher extends XposedMods {
                     param.setResult(-1);
                 });
 
-        ReflectedClass IntegrationUIManager = ReflectedClass.ofIfPossible("com.oplus.quickstep.integration.ui.IntegrationUIManager");
-        IntegrationUIManager
-                .before("createSearchIntent")
-                .run(param -> {
-                    if (!mCustomGlobalSearch) return;
-                    PackageManager mPackageManager = mContext.getPackageManager();
-                    Intent launchIntent;
-                    if (mCustomGlobalSearchInt.contains("app:")) {
-                        launchIntent = mPackageManager.getLaunchIntentForPackage(mCustomGlobalSearchInt.replace("app:", ""));
-                        launchIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP + Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                    } else {
-                        String[] parts = mCustomGlobalSearchInt.replace("activity:", "").split("/");
-                        launchIntent = new Intent(Intent.ACTION_MAIN);
-                        launchIntent.setComponent(new ComponentName(parts[0], parts[1]));
-                    }
-                    param.setResult(launchIntent);
-                });
+        Method searchIntentMethod = findSearchIntentMethod();
+        if (searchIntentMethod != null) {
+            ReflectedClass.of(searchIntentMethod.getDeclaringClass())
+                    .before(searchIntentMethod)
+                    .run(param -> {
+                        if (!mCustomGlobalSearch) return;
+                        PackageManager mPackageManager = mContext.getPackageManager();
+                        Intent launchIntent;
+                        if (mCustomGlobalSearchInt.contains("app:")) {
+                            launchIntent = mPackageManager.getLaunchIntentForPackage(mCustomGlobalSearchInt.replace("app:", ""));
+                            launchIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP + Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                        } else {
+                            String[] parts = mCustomGlobalSearchInt.replace("activity:", "").split("/");
+                            launchIntent = new Intent(Intent.ACTION_MAIN);
+                            launchIntent.setComponent(new ComponentName(parts[0], parts[1]));
+                        }
+                        param.setResult(launchIntent);
+                    });
+        }
 
         ReflectedClass OplusStackTaskViewTouchCtrl = ReflectedClass.ofIfPossible("com.android.quickstep.uioverrides.touchcontrollers.OplusStackTaskViewTouchCtrl");
         OplusStackTaskViewTouchCtrl
@@ -1092,5 +1095,31 @@ public class Launcher extends XposedMods {
             mContext.startActivity(appDetails);
             return true;
         }
+    }
+
+    private static Method findSearchIntentMethod() {
+        Class<?> manager = ReflectedClass.ofIfPossible("com.oplus.quickstep.integration.ui.IntegrationUIManager").getClazz();
+        if (manager == null) {
+            Class<?> launcher = ReflectedClass.ofIfPossible("com.android.launcher.Launcher").getClazz();
+            if (launcher == null) return null;
+            for (Method m : launcher.getMethods()) {
+                if (m.getName().equals("getIntegrationUIManager") && m.getParameterCount() == 0) {
+                    manager = m.getReturnType();
+                    break;
+                }
+            }
+        }
+        if (manager == null) return null;
+        for (Method m : manager.getDeclaredMethods()) {
+            if (m.getName().equals("createSearchIntent")) return m;
+        }
+        for (Method m : manager.getDeclaredMethods()) {
+            Class<?>[] types = m.getParameterTypes();
+            if (Modifier.isStatic(m.getModifiers()) && m.getReturnType() == Intent.class
+                    && types.length == 2 && types[0] == Context.class && types[1] == Bundle.class) {
+                return m;
+            }
+        }
+        return null;
     }
 }
