@@ -67,6 +67,7 @@ public class Launcher extends XposedMods {
     private boolean mRemoveFolderPagination = false, mRemoveHomePagination = false;
     private int mMaxRows = 6, mMaxColumns = 4;
     private boolean mForceDockAsColumns = false;
+    private int mDockColumns = 0;
     private boolean mHideScroller = false;
     private boolean mHideDesktopLabels = false, mHideDrawerLabels = false;
     private boolean mDisablePreviousRecents = false;
@@ -366,6 +367,26 @@ public class Launcher extends XposedMods {
                 .run(param -> {
                     if (!mForceDockAsColumns) return;
                     param.setResult(false);
+                });
+
+        ReflectedClass.ReflectionConsumer forceDockColumns = param -> {
+            if (!mForceDockAsColumns) return;
+            mDockColumns = (int) callMethod(param.thisObject, "getNumColumns");
+            setIntField(param.thisObject, "numShownHotseatIcons", mDockColumns);
+            setIntField(param.thisObject, "numRealTimeShownHotseatIcons", mDockColumns);
+        };
+        ReflectedClass OplusInvariantDeviceProfile = ReflectedClass.ofIfPossible("com.android.launcher3.OplusInvariantDeviceProfile");
+        OplusInvariantDeviceProfile
+                .after("initGridExt")
+                .run(forceDockColumns);
+        OplusInvariantDeviceProfile
+                .after("updateNumShownHotseatIcons")
+                .run(forceDockColumns);
+        ReflectedClass.ofIfPossible("com.android.launcher3.hotseat.expand.ExpandConfig")
+                .after("getHotseatNormalItemsMaxCountBy")
+                .run(param -> {
+                    if (!mForceDockAsColumns || mDockColumns <= 0 || (boolean) param.args[1]) return;
+                    param.setResult(mDockColumns);
                 });
 
         ReflectedClass AppFeatureUtils = ReflectedClass.ofIfPossible("com.android.common.util.AppFeatureUtils");
