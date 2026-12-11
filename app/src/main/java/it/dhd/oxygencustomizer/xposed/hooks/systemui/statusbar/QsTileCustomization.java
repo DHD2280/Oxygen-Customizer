@@ -291,6 +291,8 @@ public class QsTileCustomization extends XposedMods {
     public void onPreferenceUpdated(String... Key) {
         if (Xprefs == null) return;
 
+        List<Object> oldTileColors = tileColorState();
+
         // Qs Colors
         // Highlight
         qsCustomHighlightTileColors = Xprefs.getBoolean(QS_TILE_HIGHLIGHT_CUSTOM_COLORS_SWITCH, false);
@@ -401,7 +403,9 @@ public class QsTileCustomization extends XposedMods {
                         Key[0].equals(QS_TILE_INACTIVE_COLOR_HIGHLIGHT_ICON) ||
                         Key[0].equals(QS_MEDIA_TILE_CUSTOM_COLOR) ||
                         Key[0].equals(QS_MEDIA_TILE_COLOR)) {
-                    updateTileColors();
+                    // updateTileColors() toggles dark mode; the app also writes default colors the
+                    // first time a page is shown, so only refresh when a value really changed.
+                    if (!oldTileColors.equals(tileColorState())) updateTileColors();
                 }
                 if (Key[0].equals(QS_TILE_HIGHTLIGHT_RADIUS_TOTAL) ||
                         Key[0].equals(QS_TILE_RADIUS_TOTAL) ||
@@ -1732,6 +1736,14 @@ public class QsTileCustomization extends XposedMods {
                             .newInstance(getBlendMode(), qsBrightnessBackgroundColor, qsBrightnessBackgroundColor);
             default -> null;
         };
+    }
+
+    private List<Object> tileColorState() {
+        return Arrays.asList(qsLabelsHide, qsLabelsColorEnabled, qsLabelsColor,
+                qsCustomTileColors, qsActiveColor, qsInactiveColor, qsDisabledColor,
+                qsCustomHighlightTileColors, qsActiveColorHighlight, qsInactiveColorHighlight, qsDisabledColorHighlight,
+                qsCustomHighlightIconTileColors, qsActiveColorHighlightIcon, qsInactiveColorHighlightIcon,
+                qsDisabledColorHighlightIcon, qsCustomMediaTileColor, qsMediaTileColor);
     }
 
     private void updateTileColors() {
