@@ -190,13 +190,14 @@ public class Launcher extends XposedMods {
                     }
                 });
 
-        ReflectedClass AllAppsParam = ReflectedClass.ofIfPossible("com.android.launcher.layoutparam.AllAppsParam");
-        AllAppsParam
-                .after("getNumAllAppsColumns")
-                .run(param -> {
-                    if (mDrawerRearrange)
-                        param.setResult(mDrawerColumns);
-                });
+        for (Method method : findAllAppsColumnsMethods()) {
+            ReflectedClass.of(method.getDeclaringClass())
+                    .after(method)
+                    .run(param -> {
+                        if (mDrawerRearrange)
+                            param.setResult(mDrawerColumns);
+                    });
+        }
 
         ReflectedClass OplusTaskHeaderView = ReflectedClass.ofIfPossible("com.oplus.quickstep.views.OplusTaskHeaderView");
         if (OplusTaskHeaderView.getClazz() != null && hasMethod(OplusTaskHeaderView.getClazz(), "setTitle")) {
@@ -1095,6 +1096,33 @@ public class Launcher extends XposedMods {
             mContext.startActivity(appDetails);
             return true;
         }
+    }
+
+    private static List<Method> findAllAppsColumnsMethods() {
+        List<Method> result = new ArrayList<>();
+        Class<?> allAppsParam = ReflectedClass.ofIfPossible("com.android.launcher.layoutparam.AllAppsParam").getClazz();
+        if (allAppsParam == null) {
+            Class<?> deviceProfile = ReflectedClass.ofIfPossible("com.android.launcher3.DeviceProfile").getClazz();
+            if (deviceProfile == null) return result;
+            try {
+                allAppsParam = deviceProfile.getDeclaredField("mAllAppsParam").getType();
+            } catch (NoSuchFieldException ignored) {
+                return result;
+            }
+        }
+        Class<?> activityContext = ReflectedClass.ofIfPossible("com.android.launcher3.views.ActivityContext").getClazz();
+        for (Method m : allAppsParam.getDeclaredMethods()) {
+            if (m.getName().equals("getNumAllAppsColumns")) result.add(m);
+        }
+        if (!result.isEmpty()) return result;
+        for (Method m : allAppsParam.getDeclaredMethods()) {
+            if (m.getReturnType() != int.class || Modifier.isStatic(m.getModifiers())) continue;
+            Class<?>[] types = m.getParameterTypes();
+            if (types.length == 0 || (types.length == 1 && activityContext != null && types[0] == activityContext)) {
+                result.add(m);
+            }
+        }
+        return result;
     }
 
     private static Method findSearchIntentMethod() {
