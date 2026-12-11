@@ -30,6 +30,7 @@ import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Log;
 import android.util.Pair;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
@@ -263,18 +264,32 @@ public class Launcher extends XposedMods {
             OplusPageIndicator
                     .before("onDraw")
                     .run(pageIndicator);
+            OplusPageIndicator
+                    .before("dispatchTouchEvent")
+                    .run(param -> {
+                        if (!mRemoveHomePagination) return;
+                        View v = (View) param.thisObject;
+                        if (v.getParent() != null && v.getParent().getClass().getName().equals("com.android.launcher3.OplusDragLayer")) {
+                            param.setResult(false);
+                        }
+                    });
         } catch (Throwable t) {
             log(t);
         }
 
         try {
-            ReflectedClass PageIndicatorTouchHelper = ReflectedClass.of("com.android.launcher.pageindicators.PageIndicatorTouchHelper");
-            PageIndicatorTouchHelper
-                    .before("dispatchTouchEvent")
-                    .run(param -> {
-                        if (mRemoveHomePagination) param.setResult(false);
-                    });
-        } catch (Throwable ignored) {
+            ReflectedClass PageIndicatorTouchHelper = ReflectedClass.ofIfPossible("com.android.launcher.pageindicators.PageIndicatorTouchHelper");
+            if (PageIndicatorTouchHelper != null) {
+                PageIndicatorTouchHelper
+                        .before("dispatchTouchEvent")
+                        .run(param -> {
+                            if (mRemoveHomePagination) param.setResult(false);
+                        });
+            } else {
+                hookObfuscatedIndicatorTouch();
+            }
+        } catch (Throwable t) {
+            log(t);
         }
 
         try {
@@ -817,6 +832,24 @@ public class Launcher extends XposedMods {
             }
         }
         return null;
+    }
+
+    private void hookObfuscatedIndicatorTouch() throws NoSuchMethodException {
+        ReflectedClass dragLayer = ReflectedClass.ofIfPossible("com.android.launcher3.OplusDragLayer");
+        if (dragLayer == null) return;
+        Class<?> helperClass = dragLayer.getClazz().getMethod("getPageIndicatorTouchHelper").getReturnType();
+        for (Method method : helperClass.getDeclaredMethods()) {
+            if (Modifier.isStatic(method.getModifiers())
+                    || method.getReturnType() != void.class
+                    || method.getName().startsWith("on")
+                    || method.getParameterCount() != 1
+                    || method.getParameterTypes()[0] != MotionEvent.class) continue;
+            ReflectedClass.of(helperClass)
+                    .before(method)
+                    .run(param -> {
+                        if (mRemoveHomePagination) param.setResult(null);
+                    });
+        }
     }
 
     //COS17 changed everything
