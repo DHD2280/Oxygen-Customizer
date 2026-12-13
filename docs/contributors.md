@@ -74,17 +74,17 @@ Thanks to those contributors, this project exists:
                 </a>
             </td>
             <td align="center">
-                <a href="https://github.com/tugaia56">
-                    <img src="https://avatars.githubusercontent.com/u/46009615?v=4" width="32;" alt="tugaia56"/>
-                    <br />
-                    <sub><b>Tullio</b></sub>
-                </a>
-            </td>
-            <td align="center">
                 <a href="https://github.com/oenderg">
                     <img src="https://avatars.githubusercontent.com/u/76851476?v=4" width="32;" alt="oenderg"/>
                     <br />
                     <sub><b>Önder</b></sub>
+                </a>
+            </td>
+            <td align="center">
+                <a href="https://github.com/tugaia56">
+                    <img src="https://avatars.githubusercontent.com/u/46009615?v=4" width="32;" alt="tugaia56"/>
+                    <br />
+                    <sub><b>Tullio</b></sub>
                 </a>
             </td>
             <td align="center">
