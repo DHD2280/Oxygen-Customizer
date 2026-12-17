@@ -691,14 +691,15 @@ public class PreferenceHelper {
                 return Build.VERSION.SDK_INT >= 35;
             }
             case QS_TILE_CUSTOM_COLOR_ACTIVE_ACCENT -> {
-                return is16010() || Build.VERSION.SDK_INT >= 37 &&
+                return (is16010() || Build.VERSION.SDK_INT >= 37) &&
                         instance.mPreferences.getBoolean(QS_TILE_CUSTOM_COLORS_SWITCH, false) &&
                         instance.mPreferences.getBoolean(QS_TILE_ACTIVE_COLOR_ENABLED, false);
             }
             case QS_TILE_ACTIVE_COLOR -> {
                 return is16010() || Build.VERSION.SDK_INT >= 37 ?
                         instance.mPreferences.getBoolean(QS_TILE_CUSTOM_COLORS_SWITCH, false) &&
-                                instance.mPreferences.getBoolean(QS_TILE_ACTIVE_COLOR_ENABLED, false) :
+                                instance.mPreferences.getBoolean(QS_TILE_ACTIVE_COLOR_ENABLED, false) &&
+                                !instance.mPreferences.getBoolean(QS_TILE_CUSTOM_COLOR_ACTIVE_ACCENT, false) :
                         Build.VERSION.SDK_INT >= 35 ?
                                 instance.mPreferences.getBoolean(QS_TILE_CUSTOM_COLORS_SWITCH, false) :
                                 instance.mPreferences.getBoolean(QS_TILE_ACTIVE_COLOR_ENABLED, false);

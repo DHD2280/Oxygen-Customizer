@@ -334,8 +334,6 @@ public class SystemUtils {
 
     public static void doubleToggleDarkMode() {
         XPLauncher.enqueueProxyCommand(proxy -> {
-            boolean isDark = isDarkMode();
-            String restoreSchedule = getSavedNightModeCommand();
             new Thread(() -> {
                 try {
                     while (darkSwitching) {
@@ -343,6 +341,8 @@ public class SystemUtils {
                     }
                     darkSwitching = true;
 
+                    boolean isDark = isDarkMode();
+                    String restoreSchedule = getSavedNightModeCommand();
                     proxy.runCommand("cmd uimode night " + (isDark ? "no" : "yes"));
                     threadSleep(1000);
                     proxy.runCommand("cmd uimode night " + (isDark ? "yes" : "no"));

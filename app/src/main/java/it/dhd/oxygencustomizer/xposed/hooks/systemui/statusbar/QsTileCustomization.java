@@ -219,6 +219,8 @@ public class QsTileCustomization extends XposedMods {
     private final int SLIDER_BACKGROUND = 1;
     private boolean sliderRemoveBlur = false;
     private int sliderBlendColor = -1;
+    private static final int BLEND_NONE = 0;
+    private static final int BLEND_MIX = 1;
     private final int BLEND_LUMINOSITY_COLOR_DODGE = 1;
     private final int BLEND_COLOR_DODGE_LUMINOSITY = 2;
     private final int BLEND_OVERLAY_LUMINOSITY = 3;
@@ -388,7 +390,10 @@ public class QsTileCustomization extends XposedMods {
                         Key[0].equals(QS_TILE_LABELS_CUSTOM_COLOR) ||
                         Key[0].equals(QS_TILE_LABELS_CUSTOM_COLOR_ENABLED) ||
                         Key[0].equals(QS_TILE_CUSTOM_COLORS_SWITCH) ||
+                        Key[0].equals(QS_TILE_ACTIVE_COLOR_ENABLED) ||
+                        Key[0].equals(QS_TILE_CUSTOM_COLOR_ACTIVE_ACCENT) ||
                         Key[0].equals(QS_TILE_ACTIVE_COLOR) ||
+                        Key[0].equals(QS_TILE_INACTIVE_COLOR_ENABLED) ||
                         Key[0].equals(QS_TILE_DISABLED_COLOR) ||
                         Key[0].equals(QS_TILE_INACTIVE_COLOR) ||
                         Key[0].equals(QS_TILE_HIGHLIGHT_CUSTOM_COLORS_SWITCH) ||
@@ -973,68 +978,46 @@ public class QsTileCustomization extends XposedMods {
         ReflectedClass MixColorWithShader = ReflectedClass.ofIfPossible("com.oplusos.systemui.common.blurability.MixColorWithShader");
         ReflectedClass QSBlurConfigProvider = ReflectedClass.ofIfPossible("com.oplusos.systemui.common.util.QSBlurConfigProvider");
 
-        QSBlurConfigProvider
-                .before("getStdActiveBlurConfig")
-                .run(param -> {
-                    if (!qsCustomTileColors) return;
-                    if (!qsActiveColorEnabled) return;
-                    float f = 0;
-                    if (param.args.length >= 2) f = (float) param.args[1];
-                    param.setResult(Build.VERSION.SDK_INT >= 37 ?
-                            callStaticMethod(QSBlurConfigProvider.getClazz(), "createMixColorConfig",
-                                    newInstance(MixColorWithShader.getClazz(),
-                                            5, qsActiveOOS16Accent ? getPrimaryColor(mContext) : qsActiveColor, 3, qsActiveColorIconAccent ? getPrimaryColor(mContext) : qsActiveColor), param.args[0], f) :
-                            callStaticMethod(QSBlurConfigProvider.getClazz(), "createMixColorConfig",
-                            newInstance(MixColorWithShader.getClazz(),
-                                    5, qsActiveOOS16Accent ? getPrimaryColor(mContext) : qsActiveColor, 3, qsActiveColorIconAccent ? getPrimaryColor(mContext) : qsActiveColor), param.args[0]));
-                });
-        QSBlurConfigProvider
-                .before("getStdInactiveBlurConfig")
-                .run(param -> {
-                    if (!qsCustomTileColors) return;
-                    if (!qsInactiveColorEnabled) return;
-                    float f = 0;
-                    if (param.args.length >= 3) f = (float) param.args[2];
-                    param.setResult(Build.VERSION.SDK_INT >= 37 ?
-                            callStaticMethod(QSBlurConfigProvider.getClazz(), "createMixColorConfig",
-                                    newInstance(MixColorWithShader.getClazz(),
-                                            5, qsInactiveColor, 3, qsInactiveColor), param.args[0], f) :
-                            callStaticMethod(QSBlurConfigProvider.getClazz(), "createMixColorConfig",
-                            newInstance(MixColorWithShader.getClazz(),
-                                    5, qsInactiveColor, 3, qsInactiveColor), param.args[0]));
-                });
+        ReflectedClass.ReflectionConsumer activeBlurHook = param -> {
+            if (!qsCustomTileColors || !qsActiveColorEnabled) return;
+            int bottomColor = qsActiveColorIconAccent ? getPrimaryColor(mContext) : qsActiveColor;
+            param.setResult(createTileBlurConfig(QSBlurConfigProvider, MixColorWithShader, param.args, getActiveTileColor(), bottomColor));
+        };
+        ReflectedClass.ReflectionConsumer inactiveBlurHook = param -> {
+            if (!qsCustomTileColors || !qsInactiveColorEnabled) return;
+            param.setResult(createTileBlurConfig(QSBlurConfigProvider, MixColorWithShader, param.args, qsInactiveColor, qsInactiveColor));
+        };
+        QSBlurConfigProvider.before("getStdActiveBlurConfig").run(activeBlurHook);
+        QSBlurConfigProvider.before("getStdInactiveBlurConfig").run(inactiveBlurHook);
+        QSBlurConfigProvider.before("getSepActiveBlurConfig").run(activeBlurHook);
+        QSBlurConfigProvider.before("getSepInactiveBlurConfig").run(inactiveBlurHook);
 
-        QSBlurConfigProvider
-                .before("getSepActiveBlurConfig")
-                .run(param -> {
-                    if (!qsCustomTileColors) return;
-                    if (!qsActiveColorEnabled) return;
-                    float f = 0;
-                    if (param.args.length >= 2) f = (float) param.args[1];
-                    param.setResult(Build.VERSION.SDK_INT >= 37 ?
-                            callStaticMethod(QSBlurConfigProvider.getClazz(), "createMixColorConfig",
-                                    newInstance(MixColorWithShader.getClazz(),
-                                            5, qsActiveOOS16Accent ? getPrimaryColor(mContext) : qsActiveColor, 3, qsActiveColorIconAccent ? getPrimaryColor(mContext) : qsActiveColor), param.args[0], f) :
-                            callStaticMethod(QSBlurConfigProvider.getClazz(), "createMixColorConfig",
-                            newInstance(MixColorWithShader.getClazz(),
-                                    5, qsActiveOOS16Accent ? getPrimaryColor(mContext) : qsActiveColor, 3, qsActiveColorIconAccent ? getPrimaryColor(mContext) : qsActiveColor), param.args[0]));
-                });
-        QSBlurConfigProvider
-                .before("getSepInactiveBlurConfig")
-                .run(param -> {
-                    if (!qsCustomTileColors) return;
-                    if (!qsInactiveColorEnabled) return;
-                    float f = 0;
-                    if (param.args.length >= 3) f = (float) param.args[2];
-                    param.setResult(Build.VERSION.SDK_INT >= 37 ?
-                            callStaticMethod(QSBlurConfigProvider.getClazz(), "createMixColorConfig",
-                            newInstance(MixColorWithShader.getClazz(),
-                                    5, qsInactiveColor, 3, qsInactiveColor), param.args[0], f) :
-                            callStaticMethod(QSBlurConfigProvider.getClazz(), "createMixColorConfig",
-                                    newInstance(MixColorWithShader.getClazz(),
-                                            5, qsInactiveColor, 3, qsInactiveColor), param.args[0]));
-                });
+        if (Build.VERSION.SDK_INT >= 37) {
+            ReflectedClass MixColorTileTypeConfig = ReflectedClass.ofIfPossible("com.oplus.systemui.qs.base.res.drawable.MixColorTileDrawable$TileTypeConfig");
+            if (MixColorTileTypeConfig.getClazz() != null) {
+                MixColorTileTypeConfig
+                        .beforeConstruction()
+                        .run(param -> {
+                            if (!qsCustomTileColors || !qsActiveColorEnabled) return;
+                            if (param.args.length != 6 || (int) param.args[2] == 0) return;
+                            param.args[2] = getActiveTileColor();
+                        });
+            }
+        }
+    }
 
+    private int getActiveTileColor() {
+        return qsActiveOOS16Accent ? getPrimaryColor(mContext) : qsActiveColor;
+    }
+
+    private Object createTileBlurConfig(ReflectedClass provider, ReflectedClass mixColor, Object[] args, int topColor, int bottomColor) {
+        if (Build.VERSION.SDK_INT >= 37) {
+            return callStaticMethod(provider.getClazz(), "createMixColorConfig",
+                    newInstance(mixColor.getClazz(), BLEND_MIX, topColor, BLEND_NONE, 0),
+                    args[0], args[args.length - 1]);
+        }
+        return callStaticMethod(provider.getClazz(), "createMixColorConfig",
+                newInstance(mixColor.getClazz(), 5, topColor, 3, bottomColor), args[0]);
     }
 
     private Object getTileOutlineTest(View v, int radius) {
