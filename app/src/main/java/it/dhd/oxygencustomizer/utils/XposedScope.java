@@ -1,6 +1,10 @@
 package it.dhd.oxygencustomizer.utils;
 
 import static it.dhd.oxygencustomizer.utils.Constants.Packages.FRAMEWORK;
+import static it.dhd.oxygencustomizer.utils.Constants.Preferences.PanoramaUnlock.PANORAMA_THREE_SPLIT;
+import static it.dhd.oxygencustomizer.utils.Constants.REMOTE_PREFS_GROUP;
+
+import android.content.SharedPreferences;
 
 import java.util.Collections;
 import java.util.List;
@@ -12,6 +16,7 @@ import io.github.libxposed.service.XposedServiceHelper;
 public final class XposedScope {
 
     private static final String SYSTEM_SCOPE = "system";
+    private static final String[] REMOTE_BOOLEANS = {PANORAMA_THREE_SPLIT};
     private static final List<Runnable> sListeners = new CopyOnWriteArrayList<>();
     private static volatile XposedService sService;
     private static boolean sRegistered = false;
@@ -26,6 +31,7 @@ public final class XposedScope {
             @Override
             public void onServiceBind(XposedService service) {
                 sService = service;
+                syncRemotePrefs();
                 notifyListeners();
             }
 
@@ -47,6 +53,17 @@ public final class XposedScope {
 
     private static void notifyListeners() {
         for (Runnable listener : sListeners) listener.run();
+    }
+
+    public static void syncRemotePrefs() {
+        XposedService service = sService;
+        if (service == null) return;
+        try {
+            SharedPreferences.Editor editor = service.getRemotePreferences(REMOTE_PREFS_GROUP).edit();
+            for (String key : REMOTE_BOOLEANS) editor.putBoolean(key, OCPreferences.getBoolean(key, false));
+            editor.apply();
+        } catch (Throwable ignored) {
+        }
     }
 
     public static boolean isAvailable() {

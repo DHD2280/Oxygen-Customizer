@@ -37,6 +37,7 @@ import it.dhd.oxygencustomizer.utils.AppUtils;
 import it.dhd.oxygencustomizer.utils.Constants;
 import it.dhd.oxygencustomizer.utils.FrameworkSettings;
 import it.dhd.oxygencustomizer.utils.ModuleUtil;
+import it.dhd.oxygencustomizer.utils.XposedScope;
 
 public class Misc extends ControlledPreferenceFragmentCompat {
 
@@ -168,6 +169,9 @@ public class Misc extends ControlledPreferenceFragmentCompat {
                 enablePocketStudio();
                 break;
             case PANORAMA_THREE_SPLIT:
+                XposedScope.syncRemotePrefs();
+                FrameworkSettings.notifyChanged(getContext(), FrameworkSettings.Mod.PANORAMA);
+                break;
             case PANORAMA_FLOATING_WINDOWS:
             case PANORAMA_MAX_WINDOWS:
                 FrameworkSettings.notifyChanged(getContext(), FrameworkSettings.Mod.PANORAMA);

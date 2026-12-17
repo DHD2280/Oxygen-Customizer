@@ -33,6 +33,10 @@ public class XPrefs {
             }
         }
     }
+    public static SharedPreferences remote() {
+        return XPLauncher.instance.getRemotePreferences(Constants.REMOTE_PREFS_GROUP);
+    }
+
     public static void init(Context context) {
         packageName = context.getPackageName();
 

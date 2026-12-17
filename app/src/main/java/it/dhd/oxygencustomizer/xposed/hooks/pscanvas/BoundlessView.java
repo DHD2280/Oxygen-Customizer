@@ -2,9 +2,9 @@ package it.dhd.oxygencustomizer.xposed.hooks.pscanvas;
 
 import static it.dhd.oxygencustomizer.utils.Constants.Packages.PSCANVAS;
 import static it.dhd.oxygencustomizer.utils.Constants.Preferences.PanoramaUnlock.PANORAMA_THREE_SPLIT;
-import static it.dhd.oxygencustomizer.xposed.XPrefs.Xprefs;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Rect;
@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.function.Predicate;
 
 import io.github.libxposed.api.XposedModuleInterface;
+import it.dhd.oxygencustomizer.xposed.XPrefs;
 import it.dhd.oxygencustomizer.xposed.XposedMods;
 import it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectedClass;
 
@@ -29,7 +30,8 @@ public class BoundlessView extends XposedMods {
     private static final String FEATURE_FLIP = "oplus.software.fold_remap_display_disabled";
     private static final String FLEXIBLE_WINDOW_UTIL = "com.oplus.pscanvas.canvasmode.canvas.util.FlexibleWindowUtil";
     private static final String CANVAS_LAYOUT_RECT = "com.oplus.flexiblewindow.CanvasCalculateLayoutRect";
-    private static final String SMALL_WINDOW_GEOMETRY = "f2.x";
+    private static final String[] SMALL_WINDOW_GEOMETRY = {"f2.x", "e2.x", "g2.x", "d2.x"};
+    private static final String USE_MAX = "R0";
     private static final String VISUAL_BOUNDS = "androidx.flexible.VisualBounds";
     private static final String LAUNCH_BOUNDS = "androidx.flexible.LaunchBounds";
     private static final String[] DEVICE_TYPE_HELPERS = {"i2.s", "j2.s", "h2.s", "k2.s", "l2.s", "m2.s", "n2.s"};
@@ -42,6 +44,8 @@ public class BoundlessView extends XposedMods {
 
     private boolean mThreeSplit = true;
     private ClassLoader mClassLoader;
+    private SharedPreferences mPrefs;
+    private final SharedPreferences.OnSharedPreferenceChangeListener mPrefsListener = (prefs, key) -> onPreferenceUpdated();
 
     public BoundlessView(Context context) {
         super(context);
@@ -49,7 +53,16 @@ public class BoundlessView extends XposedMods {
 
     @Override
     public void onPreferenceUpdated(String... Key) {
-        mThreeSplit = Xprefs.getBoolean(PANORAMA_THREE_SPLIT, false);
+        if (mPrefs == null) {
+            try {
+                mPrefs = XPrefs.remote();
+                mPrefs.registerOnSharedPreferenceChangeListener(mPrefsListener);
+            } catch (Throwable t) {
+                log(t);
+                return;
+            }
+        }
+        mThreeSplit = mPrefs.getBoolean(PANORAMA_THREE_SPLIT, false);
     }
 
     @Override
@@ -70,7 +83,7 @@ public class BoundlessView extends XposedMods {
 
     private void hookFeatureManager() {
         ReflectedClass featureConfig = ReflectedClass.of("com.oplus.content.OplusFeatureConfigManager", "com.oplus.content.OplusFeatureConfigManagerInternal");
-        int n = after(featureConfig, "hasFeature", m -> m.getReturnType() == boolean.class
+        after(featureConfig, "hasFeature", m -> m.getReturnType() == boolean.class
                 && m.getParameterCount() == 1
                 && m.getParameterTypes()[0] == String.class, param -> {
             if (!(param.args[0] instanceof String key)) return;
@@ -80,33 +93,27 @@ public class BoundlessView extends XposedMods {
                 param.setResult(false);
             }
         });
-        log("BoundlessView: feature manager hooks=" + n);
     }
 
     private void hookPanoramaGate(ReflectedClass windowUtil) {
         for (String name : PANORAMA_GATES) {
-            int n = after(windowUtil, name, firstArg(Context.class, 1), RETURN_TRUE);
-            if (n > 0) {
-                log("BoundlessView: panorama gate " + name + " hooks=" + n);
-                return;
-            }
+            if (after(windowUtil, name, firstArg(Context.class, 1), RETURN_TRUE) > 0) return;
         }
         log("BoundlessView: panorama gate not found");
     }
 
     private void hookDeviceType(ReflectedClass deviceType) {
-        int n = after(deviceType, "I", noArgs(), RETURN_TRUE);
-        n += after(deviceType, "q", noArgs(), RETURN_TRUE);
-        log("BoundlessView: device type hooks=" + n);
+        after(deviceType, "I", noArgs(), RETURN_TRUE);
+        after(deviceType, "q", noArgs(), RETURN_TRUE);
     }
 
     private void hookLayoutPolicy() {
         ReflectedClass layoutRect = ReflectedClass.ofIfPossible(CANVAS_LAYOUT_RECT);
-        int n = after(layoutRect, "isTabletDevice", noArgs(), RETURN_TRUE);
-        n += after(layoutRect, "isPhoneDisplay", firstArg(Context.class, -1), RETURN_FALSE);
+        after(layoutRect, "isTabletDevice", noArgs(), RETURN_TRUE);
+        after(layoutRect, "isPhoneDisplay", firstArg(Context.class, -1), RETURN_FALSE);
         ReflectedClass policy = ReflectedClass.of("com.oplus.flexiblewindow.TabletCanvasCalculateLayoutRectPolicy",
                 "com.oplus.flexiblewindow.DefaultCanvasCalculateLayoutRectPolicy");
-        n += after(policy, "computeLayoutOrientation", m -> m.getReturnType() == int.class && m.getParameterCount() == 4, param -> {
+        after(policy, "computeLayoutOrientation", m -> m.getReturnType() == int.class && m.getParameterCount() == 4, param -> {
             if (!(param.args[0] instanceof List<?> panes) || !(param.args[3] instanceof Context context))
                 return;
             if (panes.size() != THREE_PANES) return;
@@ -115,27 +122,47 @@ public class BoundlessView extends XposedMods {
                 param.setResult(LAYOUT_ONE_TOP_TWO_BOTTOM);
             }
         });
-        log("BoundlessView: layout policy hooks=" + n);
     }
 
     private void hookUseMax(ReflectedClass windowUtil) {
-        int n = after(windowUtil, "R0", m -> m.getReturnType() == boolean[].class && m.getParameterCount() == 2, param -> {
+        Predicate<Method> useMax = m -> m.getReturnType() == boolean[].class
+                && m.getParameterCount() == 2
+                && List.class.isAssignableFrom(m.getParameterTypes()[0])
+                && m.getParameterTypes()[1] == int.class;
+        ReflectedClass.ReflectionConsumer clear = param -> {
             if (param.args[0] instanceof List<?> panes) param.setResult(new boolean[panes.size()]);
-        });
-        log("BoundlessView: use max hooks=" + n);
+        };
+        if (after(windowUtil, USE_MAX, useMax, clear) == 0) {
+            List<Method> candidates = new ArrayList<>();
+            Class<?> clazz = windowUtil.getClazz();
+            if (clazz != null) {
+                for (Method method : clazz.getDeclaredMethods()) {
+                    if (Modifier.isStatic(method.getModifiers()) && useMax.test(method)) candidates.add(method);
+                }
+            }
+            if (candidates.size() == 1) after(windowUtil, candidates.get(0).getName(), useMax, clear);
+        }
     }
 
     private void hookZoomWindow(ReflectedClass windowUtil) {
-        log("BoundlessView: zoom window hooks=" + after(windowUtil, "e1", firstArg(Context.class, -1), RETURN_TRUE));
+        after(windowUtil, "e1", firstArg(Context.class, -1), RETURN_TRUE);
     }
 
     private void hookMediumScreen(ReflectedClass deviceType) {
-        log("BoundlessView: medium screen hooks=" + after(deviceType, "x", firstArg(Context.class, -1), RETURN_FALSE));
+        after(deviceType, "x", firstArg(Context.class, -1), RETURN_FALSE);
     }
 
     private void hookSmallWindowGeometry() {
-        ReflectedClass geometry = ReflectedClass.ofIfPossible(SMALL_WINDOW_GEOMETRY);
-        int n = before(geometry, "S", m -> m.getParameterCount() == 1 && List.class.isAssignableFrom(m.getParameterTypes()[0]), param -> {
+        Predicate<Method> filter = m -> m.getParameterCount() == 1 && List.class.isAssignableFrom(m.getParameterTypes()[0]);
+        ReflectedClass geometry = new ReflectedClass(null);
+        for (String name : SMALL_WINDOW_GEOMETRY) {
+            ReflectedClass candidate = ReflectedClass.ofIfPossible(name);
+            if (!methods(candidate, "S", filter).isEmpty()) {
+                geometry = candidate;
+                break;
+            }
+        }
+        before(geometry, "S", filter, param -> {
             if (!(param.args[0] instanceof List<?> panes)) return;
             for (int i = 0; i < panes.size(); i++) {
                 if (panes.get(i) instanceof Bundle bundle) {
@@ -144,7 +171,6 @@ public class BoundlessView extends XposedMods {
                 }
             }
         });
-        log("BoundlessView: small window geometry hooks=" + n);
     }
 
     private ReflectedClass findDeviceTypeHelper() {
@@ -155,10 +181,7 @@ public class BoundlessView extends XposedMods {
         for (char c = 'a'; c <= 'z'; c++) {
             for (int i = 0; i <= 3; i++) {
                 ReflectedClass helper = ReflectedClass.ofIfPossible(c + String.valueOf(i) + ".s", mClassLoader);
-                if (isDeviceTypeHelper(helper)) {
-                    log("BoundlessView: device type helper discovered via scan: " + helper.getClazz().getName());
-                    return helper;
-                }
+                if (isDeviceTypeHelper(helper)) return helper;
             }
         }
         log("BoundlessView: device type helper not found");

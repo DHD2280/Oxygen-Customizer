@@ -86,6 +86,10 @@ import it.dhd.oxygencustomizer.xposed.hooks.systemui.statusbar.StatusbarNotifica
 
 public class ModPacks {
 
+    public static boolean usesRemotePrefs(String packageName) {
+        return Constants.Packages.PSCANVAS.equals(packageName);
+    }
+
     public static List<Class<? extends FrameworkMods>> getEarlyFrameworkMods() {
         return List.of(PanoramaUnlock.class);
     }

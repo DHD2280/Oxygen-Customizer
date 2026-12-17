@@ -136,6 +136,13 @@ public class XPLauncher extends XposedModule implements ServiceConnection {
                             setModuleResources(mContext.createPackageContext(APPLICATION_ID, CONTEXT_IGNORE_SECURITY)
                                     .getResources());
 
+                            if (ModPacks.usesRemotePrefs(pkgName)) {
+                                Logger.log("Oxygen Customizer Version: " + BuildConfig.VERSION_NAME + " package: " + pkgName + " loaded with remote prefs");
+                                new SystemUtils(mContext);
+                                loadModpacks(PRParam);
+                                return;
+                            }
+
                             XPrefs.init(mContext);
 
                             waitForXprefsLoad(PRParam);
