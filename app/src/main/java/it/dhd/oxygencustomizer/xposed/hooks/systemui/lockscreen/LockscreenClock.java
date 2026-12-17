@@ -51,6 +51,7 @@ import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.ImageDecoder;
+import android.graphics.Point;
 import android.graphics.Typeface;
 import android.graphics.drawable.AnimatedImageDrawable;
 import android.graphics.drawable.BitmapDrawable;
@@ -148,6 +149,9 @@ public class LockscreenClock extends XposedMods {
     private int mNotificationHeight = -1, mKeyguardBottomPadding = 0;
     private int lockscreenClockStyle = 1;
     private View mDesignerClockView = null;
+    private boolean mPixelClockLarge = true;
+    private boolean mPixelClockStyle = false;
+    private View mPixelCenteredView = null;
     private boolean mAodBurnInActive = false;
     private int mAodBurnInBase = Integer.MIN_VALUE;
     private int topMargin, bottomMargin, bottomAodMargin;
@@ -334,8 +338,10 @@ public class LockscreenClock extends XposedMods {
                         int clockHeight = mLockscreenView.getFullHeight(customLockscreenClock);
                         int finalResult = (int) (mLockHeight + clockHeight);
                         if (customLockscreenClock) {
-                            finalResult += dp2px(mContext, topMargin);
-                            finalResult += dp2px(mContext, bottomMargin);
+                            if (!isPixelClockCompact()) {
+                                finalResult += dp2px(mContext, topMargin);
+                                finalResult += dp2px(mContext, bottomMargin);
+                            }
                             applyLockscreenViewTop(0);
                         } else {
                             int mStockClockHeight = Settings.System.getInt(mContext.getContentResolver(), "oplus_keyguardstyle_aod_clock_height", 0);
@@ -374,8 +380,10 @@ public class LockscreenClock extends XposedMods {
                         int clockHeight = mLockscreenView.getFullHeight(customLockscreenClock);
                         int finalResult = (int) (mLockHeight + clockHeight);
                         if (customLockscreenClock) {
-                            finalResult += dp2px(mContext, topMargin);
-                            finalResult += dp2px(mContext, bottomMargin);
+                            if (!isPixelClockCompact()) {
+                                finalResult += dp2px(mContext, topMargin);
+                                finalResult += dp2px(mContext, bottomMargin);
+                            }
                             applyLockscreenViewTop(0);
                         } else {
                             int mStockClockHeight = Settings.System.getInt(mContext.getContentResolver(), "oplus_keyguardstyle_aod_clock_height", 0);
@@ -488,8 +496,16 @@ public class LockscreenClock extends XposedMods {
                         .after("setClockSize")
                         .run(param -> {
                             if (!(param.args[0] instanceof Enum<?> clockSize)) return;
-                            if (mDesignerClockView == null) return;
-                            DesignerClock.setLarge(mDesignerClockView, !"SMALL".equals(clockSize.name()));
+                            boolean large = keepLargeClock || !"SMALL".equals(clockSize.name());
+                            if (mDesignerClockView != null) {
+                                DesignerClock.setLarge(mDesignerClockView, large);
+                                return;
+                            }
+                            if (Looper.myLooper() == Looper.getMainLooper()) {
+                                applyPixelClockSize(large);
+                            } else {
+                                new Handler(Looper.getMainLooper()).post(() -> applyPixelClockSize(large));
+                            }
                         });
 
                 KeyguardPlugin
@@ -1160,6 +1176,75 @@ public class LockscreenClock extends XposedMods {
                 TimeUtils.setCurrentTimeTextClock(mContext, tickIndicator, hourView, minuteView);
             }
         }
+
+        applyPixelClockSize(clockView, mPixelClockLarge);
+    }
+
+    /**
+     * Switches the Pixel style clock between the large stacked face and the compact top left
+     * face. Only layout 62 has both faces, every other clock style is left untouched.
+     *
+     * @param large true to show the large clock, false for the compact one
+     */
+    private void applyPixelClockSize(boolean large) {
+        mPixelClockLarge = large;
+        if (mLockscreenView == null) return;
+        applyPixelClockSize(mLockscreenView.findViewWithTag(OC_LOCKSCREEN_CLOCK_TAG), large);
+    }
+
+    private void applyPixelClockSize(View clockView, boolean large) {
+        if (clockView == null) return;
+        View largeClock = clockView.findViewById(R.id.pixel_clock_large);
+        View smallClock = clockView.findViewById(R.id.pixel_clock_small);
+        mPixelClockStyle = largeClock != null && smallClock != null;
+        if (!mPixelClockStyle) return;
+        largeClock.setVisibility(large ? View.VISIBLE : View.GONE);
+        smallClock.setVisibility(large ? View.GONE : View.VISIBLE);
+        // The stock small clock container has a fixed height, the configured margins
+        // would push the compact clock out of it.
+        setMargins(clockView, mContext, 0, large ? topMargin : 0, 0, large ? bottomMargin : 0);
+        clockView.requestLayout();
+        centerPixelClock(clockView, large);
+    }
+
+    /**
+     * The clock container wraps its content, so the large face would sit at the top of the
+     * lock screen instead of the middle. Re-center it on every layout so its vertical centre
+     * matches the screen centre. The compact face keeps its stock top left position.
+     */
+    private void centerPixelClock(final View clockView, final boolean large) {
+        if (!large) {
+            clockView.setTranslationY(0f);
+            return;
+        }
+        if (mPixelCenteredView == clockView) return;
+        mPixelCenteredView = clockView;
+        clockView.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
+            @Override
+            public void onGlobalLayout() {
+                View parent = clockView.getParent() instanceof View ? (View) clockView.getParent() : null;
+                if (!mPixelClockLarge || parent == null) {
+                    clockView.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                    if (mPixelCenteredView == clockView) mPixelCenteredView = null;
+                    return;
+                }
+                // Measure through the parent: getTop() is the layout position and is not
+                // affected by the translation we apply to the clock view itself.
+                int[] location = new int[2];
+                parent.getLocationOnScreen(location);
+                float top = location[1] + clockView.getTop();
+                // Same source as the picker preview (ScreenSizeCalculator): the full
+                // physical panel, not the window metrics height.
+                Point screenSize = new Point();
+                mContext.getDisplay().getRealSize(screenSize);
+                float offset = screenSize.y / 2f - (top + clockView.getHeight() / 2f);
+                clockView.setTranslationY(offset);
+            }
+        });
+    }
+
+    private boolean isPixelClockCompact() {
+        return mPixelClockStyle && !mPixelClockLarge;
     }
 
     private void initBatteryStatus() {

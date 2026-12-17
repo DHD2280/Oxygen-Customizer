@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Google Pixel style clock.
+
+    The large face is the two line Pixel clock (hour above minutes, date underneath),
+    centred in the full screen canvas so the picker preview matches the lock screen.
+    The compact face is the single line top left clock shown while notifications are present.
+    LockscreenClock swaps the two faces on KeyguardClockSizeChangeWrapper.setClockSize.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:id="@+id/pixel_clock_large"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <TextClock
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/font_google_sans_flex"
+            android:format12Hour="hh"
+            android:format24Hour="HH"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:letterSpacing="-0.04"
+            android:singleLine="true"
+            android:tag="text1|nolineheight|pixel_clock_hours"
+            android:textColor="@android:color/white"
+            android:textFontWeight="400"
+            android:textSize="200sp" />
+
+        <TextClock
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="-70dp"
+            android:fontFamily="@font/font_google_sans_flex"
+            android:format12Hour="mm"
+            android:format24Hour="mm"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:letterSpacing="-0.04"
+            android:singleLine="true"
+            android:tag="text1|nolineheight|pixel_clock_minutes"
+            android:textColor="@android:color/white"
+            android:textFontWeight="400"
+            android:textSize="200sp" />
+
+        <TextClock
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:fontFamily="@font/font_google_sans_flex"
+            android:format12Hour="EEE, MMM d"
+            android:format24Hour="EEE, d MMM"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:letterSpacing="0.02"
+            android:singleLine="true"
+            android:tag="text1|nolineheight"
+            android:textColor="@android:color/white"
+            android:textFontWeight="500"
+            android:textSize="22sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/pixel_clock_small"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="start|top"
+        android:gravity="bottom"
+        android:orientation="horizontal"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:visibility="gone">
+
+        <TextClock
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/font_google_sans_flex"
+            android:format12Hour="hh:mm"
+            android:format24Hour="HH:mm"
+            android:gravity="start"
+            android:includeFontPadding="false"
+            android:letterSpacing="-0.02"
+            android:singleLine="true"
+            android:tag="text1|nolineheight|pixel_clock_small_time"
+            android:textColor="@android:color/white"
+            android:textFontWeight="400"
+            android:textSize="62sp" />
+
+        <TextClock
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginBottom="6dp"
+            android:fontFamily="@font/font_google_sans_flex"
+            android:format12Hour="EEE, MMM d"
+            android:format24Hour="EEE, d MMM"
+            android:gravity="start"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:tag="text1|nolineheight"
+            android:textColor="@android:color/white"
+            android:textFontWeight="500"
+            android:textSize="26sp" />
+    </LinearLayout>
+</FrameLayout>
