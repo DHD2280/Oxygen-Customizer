@@ -45,8 +45,12 @@ import android.widget.Toast;
 
 import androidx.core.content.res.ResourcesCompat;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 import io.github.libxposed.api.XposedModuleInterface;
 import it.dhd.oxygencustomizer.R;
@@ -74,6 +78,7 @@ public class GestureNavbarManager extends XposedMods {
     private boolean leftEnabled = true;
     private boolean rightEnabled = true;
     private boolean onRotationToo = true;
+    private final Set<Object> mInvalidRegionControls = Collections.newSetFromMap(new WeakHashMap<>());
     private boolean overrideBack = false;
     private int overrideMode = 0;
     private int overrideLeft = 0;
@@ -162,6 +167,11 @@ public class GestureNavbarManager extends XposedMods {
                     Key[0].equals("navPillColor")) {
                 refreshNavbar();
             }
+            if (Key[0].equals("gesture_left") ||
+                    Key[0].equals("gesture_right") ||
+                    Key[0].equals("gesture_on_rotate")) {
+                refreshInvalidRegions();
+            }
         }
     }
 
@@ -245,6 +255,12 @@ public class GestureNavbarManager extends XposedMods {
                                     param.setResult(false); //and stop the current method too
                                 }
                             });
+        }
+
+        try {
+            hookInvalidRegions();
+        } catch (Throwable t) {
+            log(t);
         }
 
         SideGestureNavView
@@ -406,6 +422,69 @@ public class GestureNavbarManager extends XposedMods {
     }
 
     //region Back gesture
+    private void hookInvalidRegions() {
+        ReflectedClass InvalidRegionControl = ReflectedClass.ofIfPossible("com.oplus.systemui.navigationbar.gesture.sidegesture.InvalidRegionControl");
+        ReflectedClass OplusWindowManager = ReflectedClass.ofIfPossible("android.view.OplusWindowManager");
+        if (InvalidRegionControl.getClazz() == null || OplusWindowManager.getClazz() == null) return;
+
+        InvalidRegionControl
+                .afterConstruction()
+                .run(param -> mInvalidRegionControls.add(param.thisObject));
+
+        OplusWindowManager
+                .before("updateInvalidRegion")
+                .run(param -> {
+                    if (leftEnabled && rightEnabled) return;
+                    if (!(param.args[0] instanceof String key) || !key.startsWith("gesture_displayid_")) return;
+                    if (!(param.args[1] instanceof List<?> regions) || regions.isEmpty()) return;
+                    Object control = null;
+                    for (Object candidate : mInvalidRegionControls) {
+                        if (getObjectField(candidate, "mSwipeTouchRegions") == regions) {
+                            control = candidate;
+                            break;
+                        }
+                    }
+                    if (control == null) return;
+                    int rotation = getIntField(control, "mRotation");
+                    if (!onRotationToo && (rotation == 1 || rotation == 3)) return;
+
+                    Object leftRect = getObjectField(control, "mLeftRect");
+                    Object rightRect = getObjectField(control, "mRightRect");
+                    Object firstSplit = getObjectField(control, "mFirstRegionAfterExcludeSmartSideBar");
+                    Object secondSplit = getObjectField(control, "mSecondRegionAfterExcludeSmartSideBar");
+                    boolean splitIsLeft = containsInstance(regions, rightRect) && !containsInstance(regions, leftRect);
+
+                    List<Object> filtered = new ArrayList<>();
+                    for (Object rect : regions) {
+                        boolean isSplit = rect == firstSplit || rect == secondSplit;
+                        boolean isLeft = rect == leftRect || (isSplit && splitIsLeft);
+                        boolean isRight = rect == rightRect || (isSplit && !splitIsLeft);
+                        if ((isLeft && !leftEnabled) || (isRight && !rightEnabled)) continue;
+                        filtered.add(rect);
+                    }
+                    if (filtered.size() == regions.size()) return;
+                    param.args[1] = filtered;
+                    param.args[3] = filtered.isEmpty();
+                });
+    }
+
+    private static boolean containsInstance(List<?> list, Object target) {
+        for (Object item : list) {
+            if (item == target) return true;
+        }
+        return false;
+    }
+
+    private void refreshInvalidRegions() {
+        for (Object control : mInvalidRegionControls) {
+            try {
+                callMethod(control, "updateTouchBounds");
+            } catch (Throwable t) {
+                log(t);
+            }
+        }
+    }
+
     private boolean notWithinInsets(float x, float y, Point mDisplaySize, float mBottomGestureHeight, int rotation) {
         if (y >= (mDisplaySize.y - mBottomGestureHeight)) {
             // Touch are in bottom gesture area
