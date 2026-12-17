@@ -350,6 +350,11 @@ public class QsWidgets extends XposedMods {
         log("QsWidgets - " + methodName + " - isKeyguardVisible: " + isKeyguardVisible());
         if (isKeyguardVisible()) return;
         if (mOplusQsMediaView == null) return;
+        QsControlsView controlsView = QsControlsView.getInstance();
+        if (event.getAction() == MotionEvent.ACTION_DOWN && controlsView != null && controlsView.isCustomizingQs()) {
+            mIsTouchOnWidgets = false;
+            return;
+        }
         int[] location = new int[2];
         mOplusQsMediaView.getLocationOnScreen(location);
         Rect panelView = new Rect(location[0], location[1],

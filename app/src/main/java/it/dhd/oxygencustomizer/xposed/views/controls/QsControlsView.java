@@ -60,6 +60,7 @@ import static it.dhd.oxygencustomizer.xposed.utils.WidgetUtils.getString;
 import static it.dhd.oxygencustomizer.xposed.utils.toolkit.Logger.log;
 import static it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectionHelpers.callMethod;
 import static it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectionHelpers.callStaticMethod;
+import static it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectionHelpers.findFieldIfExists;
 import static it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectionHelpers.findMethodExactIfExists;
 import static it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectionHelpers.getBooleanField;
 import static it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectionHelpers.getObjectField;
@@ -85,6 +86,7 @@ import android.os.Looper;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
@@ -1712,6 +1714,18 @@ public class QsControlsView extends LinearLayout implements OmniJawsClient.OmniJ
 
     public static QsControlsView getInstance() {
         return instance;
+    }
+
+    public boolean isCustomizingQs() {
+        if (!(getParent() instanceof View mediaPanel)) return false;
+        return findFieldIfExists(mediaPanel.getClass(), "isEditMode") != null
+                && getBooleanField(mediaPanel, "isEditMode");
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        if (event.getActionMasked() == MotionEvent.ACTION_DOWN && isCustomizingQs()) return false;
+        return super.dispatchTouchEvent(event);
     }
 
     public ViewPager getPager() {
