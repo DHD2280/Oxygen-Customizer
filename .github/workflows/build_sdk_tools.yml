@@ -1,0 +1,104 @@
+name: Build SDK tools
+
+on:
+  workflow_dispatch:
+    inputs:
+      aosp_tag:
+        description: 'AOSP tag'
+        required: true
+        default: 'android-17.0.0_r1'
+      ndk_version:
+        description: 'NDK version'
+        required: true
+        default: 'r29'
+      open_pr:
+        description: 'Open a pull request with the new binaries'
+        type: boolean
+        default: true
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+
+  build:
+    name: Build aapt2 and zipalign
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          df -h /
+
+      - name: Build
+        env:
+          AOSP_TAG: ${{ inputs.aosp_tag }}
+          NDK_VERSION: ${{ inputs.ndk_version }}
+        run: bash tools/sdk-tools/build.sh
+
+      - name: Summary
+        run: |
+          {
+            echo '```'
+            (cd app/src/main/jniLibs && sha256sum */libaapt2.so */libzipalign.so)
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: sdk-tools-jniLibs
+          path: app/src/main/jniLibs
+          if-no-files-found: error
+
+  pull-request:
+    name: Open pull request
+    needs: build
+    if: inputs.open_pr
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download binaries
+        uses: actions/download-artifact@v4
+        with:
+          name: sdk-tools-jniLibs
+          path: app/src/main/jniLibs
+
+      - name: Open pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AOSP_TAG: ${{ inputs.aosp_tag }}
+          NDK_VERSION: ${{ inputs.ndk_version }}
+          BASE: ${{ github.ref_name }}
+          BRANCH: update-sdk-tools
+        run: |
+          git add app/src/main/jniLibs
+          if git diff --cached --quiet; then
+            echo "Binaries are already up to date" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git commit -m "Rebuild aapt2 and zipalign with 16KB alignment ($AOSP_TAG)"
+          git push --force origin "$BRANCH"
+          if [ -z "$(gh pr list --head "$BRANCH" --base "$BASE" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --base "$BASE" --head "$BRANCH" \
+              --title "Rebuild aapt2 and zipalign with 16KB alignment" \
+              --body "Built from AOSP \`$AOSP_TAG\` with NDK \`$NDK_VERSION\`."
+          fi
