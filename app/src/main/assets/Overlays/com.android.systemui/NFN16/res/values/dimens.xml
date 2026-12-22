@@ -4,4 +4,6 @@
     <dimen name="z_distance_between_notifications">4dp</dimen>
     <dimen name="notification_children_container_divider_height">2dp</dimen>
     <item name="notification_divider_alpha" format="float" type="dimen">0</item>
+    <dimen name="notification_corner_radius">@*android:dimen/harmful_app_name_padding_top</dimen>
+    <dimen name="global_actions_corner_radius">@*android:dimen/harmful_app_name_padding_top</dimen>
 </resources>

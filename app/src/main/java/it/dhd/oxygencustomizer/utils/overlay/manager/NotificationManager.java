@@ -17,7 +17,7 @@ public class NotificationManager {
             PreferenceHelper.getModulePrefs().edit().putBoolean("hasNotificationOverlays", true).apply();
             if (!hasOverlays) AppUtils.restartScope("systemui");
         }
-        if (!OverlayUtil.isOverlayEnabled("OxygenCustomizerComponentCRN1.overlay") || !OverlayUtil.isOverlayEnabled("OxygenCustomizerComponentCRN1.overlay")) {
+        if (!OverlayUtil.isOverlayEnabled("OxygenCustomizerComponentCRN1.overlay") || !OverlayUtil.isOverlayEnabled("OxygenCustomizerComponentCR1.overlay")) {
             OverlayUtil.enableOverlays("OxygenCustomizerComponentCRN1.overlay", "OxygenCustomizerComponentCR1.overlay");
         }
     }

@@ -42,6 +42,7 @@ public class NotificationStylePacks extends XposedMods {
     private final Set<String> mTypes = new HashSet<>();
     private final List<XposedInterface.HookHandle> mHooks = new ArrayList<>();
     private String mStyleKey = null;
+    private boolean mOverlays = false;
     private Context mPackContext;
     private Resources mPackResources;
     private Resources.Theme mPackTheme;
@@ -85,8 +86,10 @@ public class NotificationStylePacks extends XposedMods {
     @Override
     public void onPreferenceUpdated(String... Key) {
         String key = Xprefs.getString(NOTIFICATION_STYLE_PACK, "");
-        if (key.equals(mStyleKey)) return;
+        boolean overlays = Xprefs.getBoolean("hasNotificationOverlays", false);
+        if (key.equals(mStyleKey) && overlays == mOverlays) return;
         mStyleKey = key;
+        mOverlays = overlays;
         loadStyle();
     }
 
@@ -123,6 +126,9 @@ public class NotificationStylePacks extends XposedMods {
                 mTypes.clear();
                 mPending = true;
             }
+        }
+        if (mBackgroundId == 0 && mOverlays) {
+            mBackgroundId = mContext.getResources().getIdentifier(NotificationStylePackUtil.BACKGROUND_NAME, "drawable", SYSTEM_UI);
         }
         sBackgroundReplaced = mBackgroundId != 0;
 
