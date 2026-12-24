@@ -45,6 +45,11 @@
     <string name="installation_failed_desc">日志已保存到文档文件夹。</string>
     <string name="logs">日志</string>
     <string name="toast_skipped_installation">安装跳过。某些功能可能无法正常工作。</string>
+    <string name="installation_mode_title">安装模式</string>
+    <string name="installation_full_title">完全安装</string>
+    <string name="installation_xposed_title">仅Xposed</string>
+    <string name="installation_full_summary">安装叠加层模块。\n建议</string>
+    <string name="installation_xposed_summary">避免安装该模块，仅使用 Xposed 调整与自定义。\n主题功能受限。</string>
     <!-- Buttons -->
     <string name="btn_select">选择</string>
     <string name="btn_skip">跳过</string>
@@ -60,6 +65,7 @@
     <string name="btn_apply">应用</string>
     <!-- Dialogs -->
     <string name="installing">正在安装...</string>
+    <string name="uninstalling">正在卸载</string>
     <string name="loading_dialog_wait">请稍候</string>
     <string name="optimizing">优化</string>
     <!-- Main Activity -->
@@ -167,6 +173,12 @@
     <string name="remove_dev_mode_notification">移除开发者模式通知</string>
     <string name="remove_flashlight_notification">移除手电筒通知</string>
     <string name="remove_low_battery_notification">移除低电量通知</string>
+    <string name="mute_low_battery_sound_title">静音低电量提示音</string>
+    <string name="mute_low_battery_sound_summary">关闭电量处于低电量或严重低电量时播放的提示音</string>
+    <string name="hide_notification_clear_all_title">隐藏全部清除按钮</string>
+    <string name="hide_notification_clear_all_summary">从通知面板中移除全部清除按钮</string>
+    <string name="notification_pull_to_expand_title">向下滑动以展开通知</string>
+    <string name="notification_pull_to_expand_summary">向下拖动以展开通知</string>
     <string name="notif_default_expansion_title">通知默认展开</string>
     <string name="notif_always_expand">总是展开</string>
     <string name="notif_always_collapse">总是折叠</string>
@@ -359,6 +371,7 @@
     <string name="battery_text_attach_to_batterybar">附加到电池条</string>
     <string name="battery_text_attach_to_batterybar_summary">将文本颜色附加到电池条</string>
     <string name="battery_text_enable_bb_first">先启用电池条</string>
+    <string name="battery_remove_percentage">删除百分比文本中的 % 符号</string>
     <!-- Battery Icon Styles -->
     <string name="battery_default">默认</string>
     <string name="battery_landscape_r_default">横向 向右 默认</string>
@@ -696,11 +709,14 @@
     <string name="launcher_replace_lock_title">将锁定替换为结束进程</string>
     <string name="launcher_replace_lock_summary">将锁定手势（在最近任务中下滑）替换为结束应用功能。</string>
     <string name="remove_home_pagination">移除主页分页</string>
+    <string name="launcher_infinite_scroll_title">无限滚动</string>
+    <string name="launcher_infinite_scroll_summary">滑过最后一个主屏幕页面即可回到第一页，反之亦然。仅当关闭shelf时，在第一页向右滑动才会生效。</string>
     <string name="launcher_themed_icons">主题化图标</string>
     <string name="force_themed_launcher_icons">强制主题应用图标</string>
     <string name="force_themed_launcher_icons_summary">BETA FEATURE: 强制所有应用使用主题图标.\n在启动器中重新启用主题图标以应用。</string>
     <string name="alternative_themed_icons_title">其他主题图标</string>
     <string name="alternative_themed_icons_summary">使用其他方法来设置图标样式。\n注意：此方法不会覆盖 Oplus 图标，但速度可能会变慢。</string>
+    <string name="themed_icons_where_switch">自定义主题图标映射</string>
     <string name="themed_icons_where_switch_summary">选择应用主题图标的位置</string>
     <string name="themed_icons_where_title">选择应用主题图标的位置</string>
     <string name="themed_icons_workspace">工作区</string>
@@ -710,7 +726,33 @@
     <string name="themed_icons_taskbar">任务栏</string>
     <string name="hide_scroller">隐藏滚动条</string>
     <string name="hide_scroller_summary">在应用抽屉中隐藏滚动条</string>
+    <string name="dock_background">Dock 栏背景</string>
+    <string name="dock_background_material">质感 Dock 栏背景</string>
     <string name="dock_background_radius">背景半径</string>
+    <string name="dock_background_amount">模糊程度</string>
+    <string name="custom_swipe_right_behavior_title">自定义向右滑动行为</string>
+    <string name="custom_swipe_right_behavior_summary">自定义在主屏幕向右滑动的行为。</string>
+    <string name="custom_swipe_right_behavior_explaination">在此可选择主屏幕右滑时的行为。你可以完全停用探索，使右滑失效；或将探索替换为Shelf。</string>
+    <string name="choose_behavior">选择行为</string>
+    <string name="disable_discover">停用探索</string>
+    <string name="replace_discover_with_shelf">将探索替换为 Shelf</string>
+    <string name="enable_discover">启用探索（默认行为）</string>
+    <string name="custom_global_search">自定义全局搜索</string>
+    <string name="custom_global_search_summary">选择使用全局搜索快捷方式启动的应用或活动</string>
+    <string name="custom_global_search_explaination">借助桌面内置的全局搜索手势，可启动任意应用或任意活动。可在应用与活动之间自由选择。</string>
+    <string name="custom_global_search_action">操作</string>
+    <string name="custom_page_indicator_tap_title">自定义点击操作</string>
+    <string name="custom_page_indicator_tap_summary">选择点击页面指示器时执行的操作</string>
+    <string name="custom_page_indicator_tap_explaination">在此可选择在主屏幕点击页面指示器时要启动的内容。</string>
+    <string name="drawer_searchbar">搜索栏</string>
+    <string name="searchbar_disable_gbsearch_title">停用全局搜索启动</string>
+    <string name="searchbar_disable_gbsearch_summary">将搜索栏当作普通搜索栏使用，而不是启动全局搜索</string>
+    <string name="searchbar_open_keyboard_title">始终显示键盘</string>
+    <string name="searchbar_open_keyboard_summary">在主屏幕上滑搜索时直接打开键盘</string>
+    <string name="searchbar_enter_to_open_title">回车打开</string>
+    <string name="searchbar_enter_to_open_summary">按回车键打开搜索结果中的第一项</string>
+    <string name="auto_close_folder_title">自动关闭文件夹</string>
+    <string name="auto_close_folder_summary">打开应用后自动关闭文件夹</string>
     <!-- NavBar Strings -->
     <string name="navbar_title">手势导航</string>
     <string name="gesture_navigation_title">手势导航</string>
@@ -737,13 +779,28 @@
     <string name="gesture_override_back_hold_command_quick_settings">打开快速设置</string>
     <string name="gesture_override_back_hold_command_power_menu">打开电源菜单</string>
     <string name="gesture_override_back_hold_command_notification_panel">打开通知面板</string>
+    <string name="gesture_override_back_hold_command_toggle_one_handed">切换单手模式</string>
     <string name="gesture_override_back_hold_command_screen_off">关闭屏幕</string>
+    <string name="gesture_override_back_hold_command_circle_to_search">画圈搜索</string>
     <!-- Gesture Pill Strings -->
     <string name="gesture_nav_pill_cat">小白条宽度</string>
     <string name="gesture_nav_pill_width_title">对比标准大小的宽度</string>
     <string name="colorpill">小白条强调色</string>
     <!-- Custom Gestures -->
+    <string name="gesture_nav_extra_cat">额外导航栏手势</string>
+    <string name="gesture_nav_extra_title">额外手势</string>
     <string name="gesture_nav_long_swipe_fc_title">向屏幕顶部滑动以关闭前台应用</string>
+    <string name="circle_to_search_title">画圈搜索</string>
+    <string name="circle_to_search_summary">长按手势导航条，即可搜索屏幕上的内容。</string>
+    <string name="gesture_nav_long_press_cat">长按手势条</string>
+    <string name="gesture_nav_long_press_custom">自定义操作</string>
+    <string name="gesture_nav_long_press_custom_summary">长按手势导航条时打开应用或活动</string>
+    <string name="gesture_nav_left_swipe_up_title">从导航栏左侧上滑的操作</string>
+    <string name="gesture_nav_right_swipe_up_title">从导航栏右侧上滑的操作</string>
+    <string name="gesture_nav_left_swipe_up_percent">左侧上滑区域宽度（%）</string>
+    <string name="gesture_nav_right_swipe_up_percent">右侧上滑区域宽度（%）</string>
+    <string name="gesture_nav_two_finger_title">双指上滑动作</string>
+    <string name="gesture_nav_swipe_up_height">上滑手势操作的最低触发高度</string>
     <!-- Buttons Title -->
     <string name="buttons_title">按键</string>
     <string name="power_button_category_title">电源键</string>
@@ -756,6 +813,26 @@
     <string name="volume_buttons_category_title">音量键</string>
     <string name="volbtn_music_controls_title">音量键控制音乐</string>
     <string name="volbtn_music_controls_summary">用音量键控制音乐播放</string>
+    <string name="volbtn_music_controls_son_title">亮屏时的音乐控制</string>
+    <string name="volbtn_music_controls_son_summary">即使屏幕已开启，长按音量键也可切换曲目</string>
+    <string name="plusKey_button_category_title">Plus 键</string>
+    <string name="plusKey_button_category_title_screenoff">Plus 键 - 熄屏</string>
+    <string name="plusKey_single_press_button_title">单击</string>
+    <string name="plusKey_double_press_button_title">双击</string>
+    <string name="plusKey_triple_press_button_title">三击</string>
+    <string name="plusKey_long_press_button_title">长按</string>
+    <string name="plusKey_single_press_button_title_screenoff">单击</string>
+    <string name="plusKey_double_press_button_title_screenoff">双击</string>
+    <string name="plusKey_triple_press_button_title_screenoff">三击</string>
+    <string name="plusKey_long_press_button_title_screenoff">长按</string>
+    <string name="cameraKey_button_category_title">相机键</string>
+    <string name="cameraKey_button_category_title_screenoff">相机键 - 熄屏</string>
+    <string name="plusKey_action_dnd">勿扰模式</string>
+    <string name="plusKey_action_recorder">录音机</string>
+    <string name="plusKey_action_browser">浏览器</string>
+    <string name="plusKey_activity">自定义活动</string>
+    <string name="plusKey_select_activity">选择活动</string>
+    <string name="plusKey_same_as_screen_on">与亮屏时相同</string>
     <!-- Lockscreen Strings -->
     <string name="lockscreen_title">锁屏</string>
     <string name="lockscreen_hide_carrier">隐藏运营商</string>
@@ -770,9 +847,12 @@
     <string name="lockscreen_hide_power_menu_summary">在安全锁屏界面隐藏电源菜单</string>
     <string name="lockscreen_remove_sos_title">隐藏SOS键</string>
     <string name="lockscreen_remove_sos_summary">隐藏锁屏界面底部的SOS键</string>
+    <string name="lockscreen_keep_seen_notifications_title">保留已查看的通知</string>
+    <string name="lockscreen_keep_seen_notifications_summary">解锁后再次锁屏时，继续在锁屏界面显示通知</string>
     <string name="lockscreen_fingerprint">指纹图标</string>
     <string name="lockscreen_fp_remove_icon">移除指纹图标</string>
     <string name="lockscreen_fp_custom_icon">自定义指纹图标</string>
+    <string name="lockscreen_fp_style">指纹 %d</string>
     <string name="lockscreen_fp_icon_title">指纹图标预设</string>
     <string name="lockscreen_fp_icon_picker_title">选择自定义图标</string>
     <string name="lockscreen_fp_icon_picker_summary">选择您的自定义图标。\n推荐图像分辨率在216 x 216左右。</string>
@@ -780,6 +860,9 @@
     <string name="lockscreen_affordance">锁屏界面</string>
     <string name="lockscreen_affordance_remove_left">移除锁屏左下角按钮</string>
     <string name="lockscreen_affordance_remove_right">移除锁屏右下角相机</string>
+    <string name="lockscreen_shuffle_pin">打乱密码盘</string>
+    <string name="lockscreen_keep_shuffling_title">持续打乱</string>
+    <string name="lockscreen_keep_shuffling_summary">每次按下任意键后再次打乱</string>
     <string name="lockscreen_hide_lock_icon">隐藏锁定图标</string>
     <string name="lockscreen_weather">锁屏天气</string>
     <string name="depth_wallpaper_category">景深壁纸</string>
@@ -794,6 +877,8 @@
     <string name="depth_wallpaper_mode_ai_plugin">Ai（本地）</string>
     <string name="depth_wallpaper_opacity_title">壁纸前景透明度</string>
     <string name="depth_wallpaper_aod_title">应用至息屏显示</string>
+    <string name="depth_wallpaper_aod_summary">在息屏显示中显示主题</string>
+    <string name="depth_wallpaper_aod_opacity_title">息屏显示主题不透明度</string>
     <string name="depth_wallpaper_pick_background_title">填充背景</string>
     <string name="depth_wallpaper_pick_background_summary">填充你的背景图像</string>
     <string name="depth_wallpaper_pick_subject_title">填充前景</string>
@@ -819,6 +904,7 @@
     <string name="depth_effect_alert_body">使用合适的锁屏壁纸时，让锁屏组件不会阻挡壁纸中的主题部分，在保证功能性的前提下提升锁屏美观度\n在启用后，每次设置新锁屏壁纸，AI模型都会自动尝试提取壁纸中的主体元素</string>
     <string name="depth_effect_ok_btn">确定</string>
     <!-- Lockscreen Clock Strings -->
+    <string name="lockscreen_clock_design">自定义你的锁屏时钟</string>
     <string name="lockscreen_clock">锁屏时钟</string>
     <string name="lockscreen_clock_switch">自定义锁屏时钟</string>
     <string name="lockscreen_clock_custom">时钟样式</string>
@@ -844,12 +930,28 @@
     <string name="lockscreen_clock_custom_margins">时钟边距</string>
     <string name="lockscreen_clock_top_margin_title">顶部边距</string>
     <string name="lockscreen_clock_bottom_margin_title">底部边距</string>
+    <string name="lockscreen_clock_bottom_margin_aod_title">底部边距（息屏显示）</string>
+    <string name="lockscreen_clock_bottom_margin_aod_summary">控制息屏显示时时钟的底部边距。仅在息屏显示设为“无缝”时生效。</string>
     <string name="lockscreen_clock_stock_prefs">现有锁屏时钟预览</string>
     <string name="lockscreen_stock_clock_red_one_title">红“1”行为</string>
     <string name="lockscreen_stock_clock_red_one_disable">禁用红色“1”</string>
     <string name="lockscreen_stock_clock_red_one_color">时钟中1的颜色</string>
     <string name="welcome_back">欢迎回来</string>
     <string name="default_user_name">用户</string>
+    <!-- Fuzzy clock -->
+    <string name="fuzzy_half_past" comment="%1$s = hour in words">%1$s 点半</string>
+    <string name="fuzzy_lead_half_past">半点</string>
+    <string name="fuzzy_lead_past" comment="%1$s = minutes in words">过 %1$s</string>
+    <string name="fuzzy_lead_quarter_past">一刻</string>
+    <string name="fuzzy_lead_quarter_to">差一刻</string>
+    <string name="fuzzy_lead_to" comment="%1$s = minutes in words">差 %1$s</string>
+    <string name="fuzzy_oclock" comment="%1$s = hour in words">%1$s 点</string>
+    <string name="fuzzy_past" comment="%1$s = minutes in words, %2$s = hour in words">%2$s 过 %1$s</string>
+    <string name="fuzzy_quarter_past" comment="%1$s = hour in words">%1$s 点一刻</string>
+    <string name="fuzzy_quarter_to" comment="%1$s = next hour in words">差一刻 %1$s</string>
+    <string name="fuzzy_to" comment="%1$s = minutes in words, %2$s = next hour in words">%1$s 到 %2$s</string>
+    <string name="words_hundred" comment="Said after a whole 24-hour time, e.g. sixteen hundred">百</string>
+    <string name="words_language" comment="ISO 639-1 code of this translation; numbers in fuzzy phrases are spelled in this language">英文</string>
     <!-- Lockscreen 9 Strings -->
     <string name="lockscreen_9_time_title">时间是</string>
     <string name="lockscreen_9_calendar">日历</string>
@@ -859,6 +961,7 @@
     <!-- Aod Clock -->
     <string name="aod_clock">AOD 时钟</string>
     <string name="aod_clock_switch">自定义AOD 时钟</string>
+    <string name="aod_clock_intro_oos15">自定义息屏显示时钟仅在使用经典息屏显示样式时可用。</string>
     <string name="aod_clock_custom">时钟样式</string>
     <string name="aod_clock_custom_summary">滑动选择一个风格</string>
     <string name="aod_clock_font_prefs_title">字体</string>
@@ -877,17 +980,43 @@
     <!-- Aod Weather -->
     <string name="aod_weather">AOD 天气</string>
     <!-- Aod Pulse -->
+    <string name="aod_pulse_category_title">脉冲/Doze</string>
     <!-- Edge light -->
+    <string name="edge_light_title">边缘光效</string>
+    <string name="edge_light_summary">在收到通知时屏幕侧边显示脉冲</string>
+    <string name="edge_light_always_trigger_on_pulse_title">每次脉冲时都触发</string>
+    <string name="edge_light_always_trigger_on_pulse_summary">是否在显示息屏显示时始终显示边缘光效，而不仅限于通知时显示</string>
+    <string name="edge_light_retick_title">未读通知闪烁提醒</string>
+    <string name="edge_light_retick_summary">未读通知经过一段时间后再次显示边缘光效。\n若颜色模式设为“通知”，光效颜色将与最近一次收到的通知相同。</string>
+    <string name="edge_light_retick_time">闪烁间隔</string>
     <string name="edge_light_30_sec">30秒</string>
     <string name="edge_light_1_min">1分钟</string>
     <string name="edge_light_2_min">2分钟</string>
     <string name="edge_light_5_min">5分钟</string>
     <string name="edge_light_10_min">10分钟</string>
+    <string name="edge_light_advice">为了显示边缘光效，需在系统息屏显示（AOD）的“边缘光效”中设置颜色。</string>
+    <string name="edge_light_show_blur">模糊样式</string>
+    <string name="edge_light_blur_mode_title">模糊模式</string>
+    <string name="edge_light_blur_mode_both">线条与模糊</string>
+    <string name="edge_light_blur_mode_blur_only">仅模糊</string>
+    <string name="edge_light_blur_type_title">模糊类型</string>
     <string name="edge_light_blur_type_normal">普通</string>
+    <string name="edge_light_blur_type_solid">实心</string>
+    <string name="edge_light_blur_type_inner">内侧</string>
+    <string name="edge_light_blur_type_outer">外侧</string>
+    <string name="edge_light_color_mode_title">边缘光效颜色模式</string>
+    <string name="edge_light_enabled_title">启用边缘光效</string>
     <string name="edge_light_rainbow_gradient">彩虹渐变</string>
     <string name="notification_color">通知颜色</string>
     <string name="wallpaper_color">壁纸颜色</string>
     <string name="edge_light_style_title">边缘发光风格</string>
+    <string name="edge_light_stroke_width_title">边缘光效线条宽度</string>
+    <string name="edge_light_stroke_width_summary">调整边缘光效的粗细</string>
+    <string name="edge_light_line">绘制线条</string>
+    <string name="edge_light_blink">闪烁/脉冲</string>
+    <string name="edge_light_side_lines">两侧线条</string>
+    <string name="edge_light_snake">蛇形</string>
+    <string name="edge_light_echo">回声</string>
     <!-- Sound Mods -->
     <string name="misc_category">其他</string>
     <!-- Pulse music visualizer -->
@@ -998,6 +1127,8 @@
     <string name="show_advanced_reboot_summary">在电源菜单中添加高级重启选项</string>
     <string name="use_auth_for_advanced_reboot_title">使用验证</string>
     <string name="use_auth_for_advanced_reboot_summary">需要验证才能使用高级重启选项。</string>
+    <string name="advanced_reboot_y_offset_title">Y 轴偏移</string>
+    <string name="advanced_reboot_y_offset_summary">将高级重启按钮下移。</string>
     <string name="advanced_reboot_hide_lockscreen">在锁屏界面上隐藏</string>
     <string name="show_entry_settings_title">在系统设置中显示模块入口</string>
     <string name="remove_usb_dialog">移除 USB 对话框</string>
@@ -1010,6 +1141,10 @@
     <string name="package_hook_no_response">软件包未响应</string>
     <string name="package_hook_bootlooped">由于bootroops 软件包已禁用</string>
     <string name="package_not_found">软件包未找到</string>
+    <string name="package_not_in_scope">未在 LSPosed 中启用</string>
+    <string name="menu_request_scope">请求权限</string>
+    <string name="scope_request_approved">在 LSPosed 中启用，请重启应用以生效</string>
+    <string name="scope_request_failed">权限请求失败：%1$s</string>
     <string name="info_hooks">钩子（Hooks）信息</string>
     <string name="info_hooks_desc">解释\n\n
         软件包响应意味着一切正常运行，\n\n
@@ -1022,14 +1157,17 @@
     <string name="package_not_launchable">软件包不可启动</string>
     <string name="menu_launch_app">启动应用</string>
     <string name="menu_restart_app">重启应用</string>
+    <string name="menu_reoptimize">重新优化</string>
     <!-- Update Fragment -->
     <string name="update_channel_name">更新</string>
     <string name="update_notification_title">已下载更新</string>
     <string name="update_notification_text">点此安装</string>
     <string name="download_failed">下载更新失败</string>
     <string name="try_again_later">请稍后再试</string>
+    <string name="installation_failed">安装失败。请尝试手动安装。</string>
     <string name="update_flavor_title">更新频道</string>
     <string name="stable_flavor">稳定</string>
+    <string name="nightly_github_login">登录并手动下载</string>
     <string name="update_type_title">安装包类型</string>
     <string name="full_type">完整</string>
     <string name="xposed_type">仅Xposed</string>
@@ -1067,8 +1205,11 @@
     <string name="export_failed">导出失败</string>
     <string name="import_success">导入成功</string>
     <string name="import_failed">导入失败</string>
+    <string name="more_logging_title">更多日志记录</string>
     <string name="more_logging_summary">记录更详细的日志\n
 这将有助于进行问题上报</string>
+    <string name="handle_installation">处理安装</string>
+    <string name="handle_installation_summary">重启应用并处理模块安装。</string>
     <string name="settings_about_section_title">关于</string>
     <string name="github_repo_title">GitHub储存库</string>
     <string name="support_group_title">支持团队</string>
@@ -1207,9 +1348,12 @@
     <string name="theme_customization_navbar_summary">设置自定义导航栏样式</string>
     <string name="theme_customization_toast_frame_title">吐司样式</string>
     <string name="theme_customization_toast_frame_summary">更改吐司消息样式</string>
+    <string name="theme_customization_spinner_style_title">旋转样式</string>
+    <string name="theme_customization_spinner_style_summary">设置自定义旋转样式</string>
     <!-- Dark Shadow Theme Strings -->
     <string name="dark_shadow_ui_style_summary">该主题包含可单独设置的背景色和强调色。</string>
     <string name="dark_shadow_enable_theme">启用主题</string>
+    <string name="dark_shadow_footer">“暗影主题”是面向 OxygenOS 的 Substratum 主题。\n我们正与该主题的开发者合作，将其引入 Oxygen Customizer。</string>
     <!-- Settings Icons -->
     <string name="settings_icons_customized">自定义库存</string>
     <string name="settings_bg_color">背景颜色</string>
@@ -1250,6 +1394,10 @@
     <string name="lockscreen_widgets_enabled_summary">在锁屏上添加小部件</string>
     <string name="lockscreen_display_widgets_title">设备信息部件</string>
     <string name="lockscreen_display_widgets_summary">在锁屏上显示设备信息部件</string>
+    <string name="lockscreen_device_widget_settings">设备小组件设置</string>
+    <string name="lockscreen_device_widget_style_title">设备小组件样式</string>
+    <string name="lockscreen_device_widget_style_classic">1 条横杠 + 2 条弧线</string>
+    <string name="lockscreen_device_widget_style_arcs">4 条弧线</string>
     <string name="linear_progress_color">线性进度颜色</string>
     <string name="circular_progress_color">圆形进度颜色</string>
     <string name="text_color">文本颜色</string>
@@ -1277,6 +1425,11 @@
     <string name="widgets_scale">部件比例</string>
     <!-- Lockscreen Widgets Styles -->
     <string name="lockscreen_widgets_style_title">锁屏小工具样式</string>
+    <string name="lockscreen_widgets_style1">质感圆角</string>
+    <string name="lockscreen_widgets_style2">质感方形</string>
+    <string name="lockscreen_widgets_style3">半透明</string>
+    <string name="lockscreen_widgets_style4">液态玻璃</string>
+    <string name="lockscreen_device_widget_liquid_glass_title">液态玻璃背景</string>
     <!-- LS Widgets Actions -->
     <string name="camera">相机</string>
     <string name="clock_timer">时钟/计时器</string>
@@ -1294,18 +1447,165 @@
     <string name="wallet">钱包</string>
     <string name="hotspot">热点</string>
     <!-- Device Widgets -->
+    <string name="widget_string">%s 小部件</string>
     <string name="battery_widget">电池</string>
     <string name="calendar_widget">日历</string>
+    <string name="calendar_permission_required">需要授予日历权限</string>
+    <string name="calendar_no_events">无即将开始的活动</string>
     <string name="remove_widget">删除</string>
+    <string name="remove_one_widget">请移除一个小部件</string>
+    <string name="progress_type">进度类型</string>
     <!-- Battery Widget -->
+    <string name="battery_widget_percentage">百分比</string>
+    <string name="battery_widget_temperature">温度</string>
     <!-- Weather Widget -->
+    <string name="weather_widget_temperature">当前温度</string>
+    <string name="weather_widget_humidity">湿度</string>
+    <string name="weather_widget_wind">风力</string>
+    <string name="weather_feels_like">体感温度</string>
+    <string name="weather_uv_index">紫外线指数</string>
+    <string name="weather_pressure">气压</string>
+    <string name="weather_rain_chance">降雨概率</string>
+    <string name="weather_sunrise">日出</string>
+    <string name="weather_sunset">日落</string>
+    <string name="weather_daylight">日照时长</string>
+    <string name="weather_wind_direction">风向</string>
+    <string name="weather_forecast_widget">天气预报</string>
+    <string name="weather_forecast_hourly">每小时</string>
+    <string name="weather_forecast_daily">每天</string>
+    <string name="weather_forecast_type">预报类型</string>
+    <string name="memory_widget">运行内存</string>
+    <string name="steps_widget">步数</string>
+    <string name="steps_goal">每日目标</string>
+    <string name="steps_permission_required">需要授予运动识别权限</string>
+    <string name="alarm_widget">下一个闹钟</string>
+    <string name="storage_widget">存储</string>
+    <string name="screen_time_widget">屏幕使用时间</string>
+    <string name="screen_time_goal">每日目标</string>
+    <string name="data_usage_widget">移动数据</string>
+    <string name="data_usage_today">今天</string>
+    <string name="data_usage_month">本月</string>
+    <string name="data_usage_period">统计周期</string>
+    <string name="data_usage_limit">上限</string>
+    <string name="network_widget">网络</string>
+    <string name="network_source">来源</string>
+    <string name="network_wifi">Wi-Fi</string>
+    <string name="network_mobile">移动网络</string>
+    <string name="network_disconnected">已断开</string>
+    <string name="dnd_widget">勿扰模式</string>
+    <string name="dnd_on">开</string>
+    <string name="dnd_off">关</string>
+    <string name="now_playing_widget">正在播放</string>
+    <string name="now_playing_none">未在播放</string>
+    <string name="now_playing_dim">变暗</string>
+    <string name="now_playing_rim_art">专辑颜色边框</string>
+    <string name="now_playing_swipe">滑动以切换歌曲</string>
+    <string name="now_playing_idle_art">未播放时显示封面</string>
+    <string name="usage_access_required">需要授予使用情况访问权限</string>
+    <string name="alarm_none">无闹钟</string>
+    <string name="alarm_today">今天</string>
+    <string name="alarm_tomorrow">明天</string>
+    <string name="alarm_in">还有 %1$s</string>
+    <!-- Clock face data -->
+    <string name="data_all_day">全天</string>
+    <string name="data_charged">已充满</string>
+    <string name="data_charging">充电中</string>
+    <string name="data_charging_left" comment="%1$s = time until full, e.g. 1 h 20 min">充电中 · 剩余 %1$s</string>
+    <string name="data_happening_now">现在</string>
+    <string name="data_hours_minutes" comment="%1$d = hours, %2$d = minutes">%1$d 小时 %2$d 分钟</string>
+    <string name="data_in_minutes" comment="%1$d = minutes until the event starts">%1$d 分钟后</string>
+    <string name="data_minutes" comment="%1$d = minutes">%1$d 分钟</string>
+    <string name="data_no_alarm">无闹钟</string>
+    <string name="data_no_events">无即将开始的活动</string>
+    <string name="data_no_media">未在播放</string>
+    <string name="data_not_charging">未在充电</string>
+    <string name="data_sunrise">日出</string>
+    <string name="data_sunset">日落</string>
+    <string name="data_tomorrow" comment="%1$s = time or All day">明天 %1$s</string>
+    <string name="data_uv" comment="%1$s = UV index number">紫外线 %1$s</string>
     <!-- Lockscreen Now Bar -->
+    <string name="lockscreen_now_bar_title">锁屏 Now Bar</string>
+    <string name="lockscreen_now_bar_enabled_title">启用锁屏 Now Bar</string>
     <string name="lockscreen_now_bar_weather">显示天气</string>
+    <string name="lockscreen_now_bar_weather_summary">在 Now Bar 中显示天气</string>
     <string name="lockscreen_now_bar_notifications">显示通知</string>
+    <string name="lockscreen_now_bar_notifications_summary">在 Now Bar 中显示最近收到的通知</string>
+    <string name="lockscreen_now_bar_bottom_margin">Now Bar 底部边距</string>
+    <string name="lockscreen_now_bar_side_margin">Now Bar 侧边边距</string>
+    <string name="lockscreen_now_bar_side_margin_summary">负值会让 Now Bar 向屏幕边缘扩展，正值会使其变窄</string>
+    <string name="lockscreen_now_bar_liquid_glass">液态玻璃</string>
+    <string name="lockscreen_now_bar_liquid_glass_summary">模糊 Now Bar 后面的壁纸，并用其背景色着色</string>
+    <string name="lockscreen_now_bar_glass_tint">玻璃颜色强度</string>
+    <string name="lockscreen_now_bar_glass_rim">着色边框</string>
+    <string name="lockscreen_now_bar_glass_rim_summary">用背景色为玻璃边框着色；播放音乐时则使用专辑主色</string>
+    <string name="lockscreen_now_bar_pages">Bars</string>
+    <string name="lockscreen_now_bar_music">Now Bar 音乐</string>
+    <string name="lockscreen_now_bar_battery_voltage">充电电压</string>
+    <string name="lockscreen_now_bar_battery_voltage_summary">充电时显示充电电压</string>
+    <string name="lockscreen_now_bar_battery_time_remaining">充满所需时间</string>
+    <string name="lockscreen_now_bar_battery_time_remaining_summary">充电时显示预计充满所需的时间</string>
+    <string name="lockscreen_now_bar_battery_time_to_full">%s 充满</string>
+    <string name="lockscreen_now_bar_music_extended_player">扩展播放器</string>
+    <string name="lockscreen_now_bar_music_extended_player_summary">点击专辑封面可在 Now Bar 中打开扩展播放器</string>
+    <string name="lockscreen_now_bar_music_extended_player_background">扩展播放器背景模式</string>
+    <string name="lockscreen_now_bar_music_extended_player_background_blur">灰色模糊</string>
+    <string name="lockscreen_now_bar_music_extended_player_background_blur_art">模糊的专辑封面</string>
+    <string name="lockscreen_now_bar_music_extended_player_mode">扩展播放器模式</string>
+    <string name="lockscreen_now_bar_music_extended_player_mode_large">大</string>
+    <string name="lockscreen_now_bar_music_extended_player_mode_compact">紧凑</string>
+    <string name="lockscreen_now_bar_music_extended_player_show_clock">显示时钟</string>
+    <string name="lockscreen_now_bar_music_extended_player_show_clock_summary">在扩展播放器顶部显示时钟</string>
+    <string name="lockscreen_now_bar_music_extended_player_clock_options">时钟偏好设置</string>
+    <string name="lockscreen_now_bar_music_clock_date_position">日期位置</string>
+    <string name="lockscreen_now_bar_battery">Now Bar 电池</string>
+    <string name="lockscreen_now_bar_battery_custom_icon">自定义充电图标</string>
+    <string name="lockscreen_now_bar_battery_custom_colors">自定义颜色</string>
+    <string name="lockscreen_now_bar_battery_custom_colors_summary">自定义 Now Bar 颜色</string>
+    <string name="lockscreen_now_bar_weather_category">Now Bar 天气</string>
+    <string name="lockscreen_now_bar_notifications_category">Now Bar 通知</string>
+    <string name="lockscreen_now_bar_notifications_allow_private">允许私密通知</string>
+    <string name="lockscreen_now_bar_notifications_allow_private_summary">忽略系统设置并始终显示通知内容</string>
+    <string name="lockscreen_now_bar_notification_1line_color_title">第一行颜色</string>
+    <string name="lockscreen_now_bar_notification_2line_color_title">第二行颜色</string>
+    <string name="lockscreen_now_bar_app_icon_title">使用应用图标</string>
+    <string name="lockscreen_now_bar_app_icon_summary">使用应用图标而不是通知图标</string>
+    <string name="lockscreen_now_bar_footer">Now Bar是锁屏界面中位于两个功能按钮之间的一个小工具栏。\n它可以显示媒体播放器、电池状态，以及可选的其他信息。\n如果你不想看到系统自带的媒体播放器，只需在系统设置中将其隐藏即可。\n注意：如果你将两个功能按钮都隐藏了，Now Bar 将占据整个空间。</string>
     <!-- Now Bar Notifications string -->
+    <string name="lockscreen_now_bar_no_notifications">无新通知</string>
+    <string name="lockscreen_now_bar_new_notification">新通知</string>
+    <string name="lockscreen_now_bar_new_notification_content">内容已隐藏</string>
     <!-- Lockscreen Peek Notifications Strings -->
+    <string name="lockscreen_peek_notifications_title">锁屏速览通知</string>
+    <string name="lockscreen_peek_notifications_summary">用极简样式替换系统锁屏通知</string>
+    <string name="peek_display_location_title">速览显示位置</string>
+    <string name="peek_display_bottom_margin_title">速览显示（底部）顶部边距</string>
+    <string name="peek_display_style_title">速览显示样式</string>
+    <string name="peek_display_minimalist">极简</string>
+    <string name="peek_display_custom_style">自定义</string>
+    <string name="peek_display_icon_style_title">速览图标样式</string>
+    <string name="peek_icon_background_color">图标背景颜色</string>
+    <string name="peek_icon_size">图标大小</string>
+    <string name="peek_icon_margin">图标外边距</string>
+    <string name="peek_icon_padding">图标内边距</string>
+    <string name="peek_card_background_color">通知卡片背景颜色</string>
+    <string name="peek_buttons_color">按钮颜色</string>
+    <string name="peek_title_color">标题颜色</string>
+    <string name="peek_content_color">内容颜色</string>
+    <string name="peek_clear_all_cat">全部清除按钮</string>
+    <string name="peek_clear_all_mode">全部清除模式</string>
+    <string name="peek_clear_all_mode_always_hidden">始终隐藏</string>
+    <string name="peek_clear_all_mode_count">基于通知数量</string>
+    <string name="peek_clear_all_count_title">通知数量</string>
+    <string name="peek_clear_all_count_summary">仅当通知数量超过所选数值时才显示“全部清除”按钮</string>
     <!-- Lag Fix Strings -->
     <string name="fix_lag_title">应用延迟修复</string>
+    <string name="panorama_category">无界视图</string>
+    <string name="panorama_three_split_title">拆分视图</string>
+    <string name="panorama_three_split_summary">上方 1 个、下方 2 个 · 拖入三个应用</string>
+    <string name="panorama_floating_windows_title">浮窗</string>
+    <string name="panorama_floating_windows_summary">同时显示多个小窗口</string>
+    <string name="panorama_max_windows_title">显示数量上限</string>
+    <string name="panorama_reboot_info">重启以应用更改</string>
     <string name="fix_lag_summary">修复从最近任务中打开应用程序时的延迟</string>
     <string name="fix_lag_force_all_apps_title">强制全局应用</string>
     <string name="fix_lag_force_all_apps_summary">强制所有应用使用修复。\n警告：这可能会引起奇怪的问题，请自行承担风险！</string>
@@ -1319,6 +1619,7 @@
     <string name="primary_color">主要颜色</string>
     <string name="apply_color">应用颜色</string>
     <!-- Pocket Studio -->
+    <string name="pocket_studio">Pocket Studio</string>
     <string name="pocket_studio_title">启用Pocket Studio</string>
     <string name="pocket_studio_summary">在你的设备上启用Pocket Studio\n需要重启你的设备</string>
     <string name="pocket_studio_info">Pocket Studio将允许你同时打开2个以上的应用。修改此选项仅会尝试强制启用这项功能，并不保证其在你的设备上可用</string>
@@ -1334,21 +1635,204 @@
     <string name="memc_mode">MEMC模式</string>
     <string name="force_memc_enabled">强制启用MEMC</string>
     <string name="custom_memc_config_title">自定义MEMC配置</string>
+    <string name="custom_memc_configuration_title">自定义 MEMC</string>
     <string name="custom_memc_configuration_summary">为每个应用或活动配置MEMC</string>
+    <string name="memc_help">Iris 配置帮助</string>
+    <string name="memc_refresh_rate">刷新率：%s</string>
+    <string name="memc_params">MEMC 配置：%s</string>
+    <string name="applications">应用</string>
+    <string name="activities">活动</string>
+    <string name="add_activity">添加活动</string>
+    <string name="add_app">添加应用</string>
+    <string name="select_app">选择应用</string>
+    <string name="memc_config_error">Memc 配置为空！</string>
+    <string name="refresh_rate_error">刷新率为空！</string>
     <string name="memc_footer">如果你的设备未配备视觉处理器或不支持MEMC，请不要修改这些设置</string>
     <!-- Screen Off On Flat -->
+    <string name="sleep_on_flat_cat">屏幕朝上熄屏</string>
+    <string name="sleep_on_flat_screen_title">在水平放置时关闭屏幕</string>
+    <string name="sleep_on_flat_screen_tile_title">水平放置休眠</string>
+    <string name="flat_screen_timeout_title">水平放置时的屏幕超时</string>
+    <string name="flat_screen_timeout_respect_wakelock_title">遵循唤醒锁</string>
     <!-- Bypass resizable windows -->
+    <string name="bypass_resizable_windows_title">绕过可调整大小窗口限制</string>
+    <string name="bypass_resizable_windows_summary">这将允许任何应用程序都可以调整大小</string>
     <!-- Allow music players in AOD -->
+    <string name="aod_music_allow_title">允许播放器在息屏显示</string>
+    <string name="aod_music_allow_summary">允许任意音乐播放器在息屏显示中显示。\n注意：并非所有音乐播放器都支持。</string>
     <!-- Shortcut string -->
+    <string name="lsposed">LSPosed</string>
+    <string name="open_lsposed">打开 LSPosed</string>
+    <string name="shortcut_disabled">快捷方式已禁用</string>
     <!-- Separate qs tweaks -->
+    <string name="qs_separate_mods">分离快捷设置</string>
+    <string name="qs_separate_hide_menu">隐藏菜单按钮</string>
+    <string name="qs_separate_hide_edit">隐藏编辑按钮</string>
+    <string name="qs_separate_layout">自定义快捷设置布局</string>
+    <string name="qs_separate_layout_summary">自定义快速设置面板的顶部布局</string>
+    <string name="qs_separate_qs_area">自定义快捷设置侧边宽度</string>
+    <string name="qs_separate_qs_area_summary">自定义下拉打开快捷设置时的宽度。</string>
+    <string name="qs_separate_qs_area_width">快捷设置下拉宽度</string>
     <!-- Separate qs layout -->
+    <string name="tap_to_configure">点按项目以配置其布局</string>
+    <string name="media_panel">媒体面板</string>
+    <string name="highlight_tile_1">高亮磁贴 1</string>
+    <string name="highlight_tile_2">高亮磁贴 2</string>
+    <string name="volume_slider">音量滑块</string>
+    <string name="qs_separate_rows">行数</string>
+    <string name="width">宽度</string>
+    <string name="height">高度</string>
     <!-- Icon Packs -->
     <!-- Icon Packs -->
-    <string name="panorama_category">视野无界</string>
-    <string name="panorama_three_split_title">三分屏</string>
-    <string name="panorama_three_split_summary">上 1 下 2 · 可拖入三个应用</string>
-    <string name="panorama_floating_windows_title">多浮窗</string>
-    <string name="panorama_floating_windows_summary">小窗可以同时存在多个</string>
-    <string name="panorama_max_windows_title">显示数量上限</string>
-    <string name="panorama_reboot_info">修改后需重启手机生效</string>
+    <string name="icon_packs_title">图标包</string>
+    <string name="icon_pack_selection_title">选择图标包</string>
+    <string name="icon_pack_customization_title">自定义图标</string>
+    <string name="menu_more_info">更多信息</string>
+    <string name="menu_show_icons">显示图标</string>
+    <string name="select_replacement_icon">选择替换图标</string>
+    <string name="icon_default">默认</string>
+    <string name="partially_enabled">（部分启用）</string>
+    <string name="icon_pack_icon_disabled">已禁用</string>
+    <string name="icon_pack_author">作者：%s</string>
+    <string name="icon_pack_unknown_author">由未知作者</string>
+    <string name="icon_pack_unknown_name">未知图标包</string>
+    <string name="icon_pack_pack_reset">重置图标</string>
+    <string name="icon_pack_info">图标包信息</string>
+    <string name="no_icon_pack_installed">未安装图标包</string>
+    <string name="icon_pack_disclaimer_title">免责声明</string>
+    <string name="icon_pack_disclaimer_desc">图标包并非由 OxygenCustomizer 开发或分发。因此，OxygenCustomizer 团队无法为图标包提供支持。关于 OxygenCustomizer 如何处理图标包的支持，仅向相应的图标包开发者提供。\n\n有关如何编译图标包的说明，请参阅此处的指南：%s</string>
+    <!-- Notification style packs -->
+    <string name="notification_style_packs_title">通知样式包</string>
+    <string name="notification_style_pack_reset">重置样式</string>
+    <string name="no_notification_style_pack_installed">未安装通知样式包</string>
+    <string name="notification_style_pack_desc">%1$s · %2$s</string>
+    <string name="notification_style_pack_disclaimer_desc">通知样式包并非由 OxygenCustomizer 开发或分发。因此，OxygenCustomizer 团队无法为其提供支持。有关 OxygenCustomizer 如何处理通知样式包的支持，仅会提供给相应样式包的开发者。\n\n如需了解如何制作通知样式包，请参阅此处的模板：%s</string>
+    <!-- Clock designer -->
+    <string name="designer_sheet_depth">景深</string>
+    <string name="designer_depth_settings">景深壁纸设置</string>
+    <string name="designer_depth_missing">尚无主题：更换锁屏壁纸以创建它</string>
+    <string name="designer_above_subject">位于主题前方</string>
+    <string name="designer_undo">撤销</string>
+    <string name="designer_redo">重做</string>
+    <string name="designer_save">保存</string>
+    <string name="designer_export">导出</string>
+    <string name="designer_import">导入</string>
+    <string name="designer_my_designs">我的设计</string>
+    <string name="designer_save_title">保存设计</string>
+    <string name="designer_export_title">导出设计</string>
+    <string name="designer_design_name">设计 %1$d</string>
+    <string name="designer_saved">设计已保存</string>
+    <string name="designer_exported">设计已导出</string>
+    <string name="designer_export_failed">无法保存该设计</string>
+    <string name="designer_import_failed">无法导入该设计</string>
+    <string name="designer_delete_design">删除此设计？</string>
+    <string name="designer_image_failed">无法加载此图片</string>
+    <string name="designer_scope_large">大</string>
+    <string name="designer_scope_small">小</string>
+    <string name="designer_scope_aod">息屏显示</string>
+    <string name="designer_presets">表盘</string>
+    <string name="designer_add_element">添加元素</string>
+    <string name="designer_items">项目</string>
+    <string name="designer_layers">图层</string>
+    <string name="designer_clock">时钟</string>
+    <string name="designer_visible">可见</string>
+    <string name="designer_size">大小</string>
+    <string name="designer_weight">权重</string>
+    <string name="designer_width">宽度</string>
+    <string name="designer_tracking">字间距</string>
+    <string name="designer_line_height">行高</string>
+    <string name="designer_tint">效果强度</string>
+    <string name="designer_rotation">旋转</string>
+    <string name="designer_opacity">不透明度</string>
+    <string name="designer_color">颜色</string>
+    <string name="designer_font">字体</string>
+    <string name="designer_font_default">默认</string>
+    <string name="designer_glass">液态玻璃</string>
+    <string name="designer_effect_solid">实心</string>
+    <string name="designer_align_start">起始</string>
+    <string name="designer_align_center">居中</string>
+    <string name="designer_align_end">末尾</string>
+    <string name="designer_move_back">下移一层</string>
+    <string name="designer_move_front">上移一层</string>
+    <string name="designer_move_to_back">置于底层</string>
+    <string name="designer_move_to_front">置于顶层</string>
+    <string name="designer_remove">移除</string>
+    <string name="designer_reset">重置</string>
+    <string name="designer_done">完成</string>
+    <string name="designer_back">返回</string>
+    <string name="designer_color_source">颜色</string>
+    <string name="designer_color_custom">自定义颜色</string>
+    <string name="designer_color_text">主色</string>
+    <string name="designer_color_accent1">强调色 1</string>
+    <string name="designer_color_accent2">强调色 2</string>
+    <string name="designer_color_accent3">强调色 3</string>
+    <string name="designer_effect">效果</string>
+    <string name="designer_align">对齐</string>
+    <string name="designer_order">顺序</string>
+    <string name="designer_style">样式</string>
+    <string name="designer_text_section">文本</string>
+    <string name="designer_layout">布局</string>
+    <string name="designer_actions">操作</string>
+    <string name="designer_parent">项目</string>
+    <string name="designer_content">文本</string>
+    <string name="designer_date_format">日期格式</string>
+    <string name="designer_text">文本</string>
+    <string name="designer_text_default">你好</string>
+    <string name="designer_aod_style">息屏显示样式</string>
+    <string name="designer_aod_none">普通</string>
+    <string name="designer_aod_thin">细</string>
+    <string name="designer_aod_outline">外框线</string>
+    <string name="designer_aod_thin_outline">细外框线</string>
+    <string name="designer_aod_hide">隐藏</string>
+    <string name="designer_element_time">时间</string>
+    <string name="designer_element_hours">小时</string>
+    <string name="designer_element_minutes">分钟</string>
+    <string name="designer_element_date">日期</string>
+    <string name="designer_element_hands">指针</string>
+    <string name="designer_element_icon">图标</string>
+    <string name="designer_element_card">卡片</string>
+    <string name="designer_element_ring">圆环</string>
+    <string name="designer_element_bar">条形</string>
+    <string name="designer_element_image">图片</string>
+    <string name="designer_element_spacer">空格</string>
+    <string name="designer_element_weather">天气</string>
+    <string name="designer_element_device_widget">设备小组件</string>
+    <string name="designer_element_widget_big">大号小组件</string>
+    <string name="designer_element_widget_small">小号小组件</string>
+    <string name="designer_widget">小组件</string>
+    <string name="designer_element_device_item">设备项</string>
+    <string name="designer_widget_size">大小</string>
+    <string name="designer_widget_big">大</string>
+    <string name="designer_widget_small">小</string>
+    <string name="designer_widget_settings">小组件设置</string>
+    <string name="designer_mode_title">锁屏设计器</string>
+    <string name="designer_mode_summary">在一个设计中放置时钟、天气和小组件</string>
+    <string name="keep_large_clock_title">保留大时钟</string>
+    <string name="keep_large_clock_summary">收到通知时不切换为小时钟</string>
+    <string name="designer_cancel">取消</string>
+    <string name="designer_group_items">组合项目</string>
+    <string name="designer_group">组合</string>
+    <string name="designer_ungroup">取消组合</string>
+    <string name="designer_distribute_horizontal">水平分布</string>
+    <string name="designer_distribute_vertical">垂直分布</string>
+    <string name="designer_distribute_hint">等距分布需要组内至少 3 个项目</string>
+    <string name="designer_apply">应用</string>
+    <string name="designer_title">锁屏时钟</string>
+    <string name="designer_sheet_style">样式</string>
+    <string name="designer_sheet_faces">时钟表盘</string>
+    <string name="designer_position">位置</string>
+    <string name="designer_position_left">左对齐</string>
+    <string name="designer_position_center">水平居中</string>
+    <string name="designer_position_right">右对齐</string>
+    <string name="designer_faces_hint">选择一个表盘，然后在预览中点按其中的任意部分进行自定义。</string>
+    <string name="designer_sheet_add">添加组件</string>
+    <string name="designer_sheet_layers">图层</string>
+    <string name="designer_faces">表盘</string>
+    <string name="designer_fonts">字体</string>
+    <string name="designer_effects_title">效果</string>
+    <string name="designer_colors">颜色</string>
+    <string name="designer_your_designs">你的设计</string>
+    <string name="designer_your_designs_summary">为大、小和息屏显示锁屏创建你自己的时钟</string>
+    <string name="designer_your_design">你的设计</string>
+    <string name="designer_font_import_failed">无法导入该字体</string>
 </resources>

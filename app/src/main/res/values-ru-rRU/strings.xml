@@ -46,6 +46,11 @@
     <string name="installation_failed_desc">Логи сохранены в папке документов.</string>
     <string name="logs">Логи</string>
     <string name="toast_skipped_installation">Установка пропущена. Некоторые функции могут работать некорректно.</string>
+    <string name="installation_mode_title">Режим установки</string>
+    <string name="installation_full_title">Полная установка</string>
+    <string name="installation_xposed_title">Только Xposed</string>
+    <string name="installation_full_summary">Установить модуль наложения.\nПредложено</string>
+    <string name="installation_xposed_summary">Избегайте установки модуля и используйте только расширенные настройки.\nОграниченные возможности в тематизации.</string>
     <!-- Buttons -->
     <string name="btn_select">Выбрать</string>
     <string name="btn_skip">Пропустить</string>
@@ -61,6 +66,7 @@
     <string name="btn_apply">Применить</string>
     <!-- Dialogs -->
     <string name="installing">Установка</string>
+    <string name="uninstalling">Удаление</string>
     <string name="loading_dialog_wait">Пожалуйста Подождите</string>
     <string name="optimizing">Оптимизация</string>
     <!-- Main Activity -->
@@ -132,6 +138,8 @@
     <string name="sound">Звук</string>
     <string name="misc">Другое</string>
     <string name="colors">Цвета</string>
+    <string name="theming">Темизация</string>
+    <string name="theming_packs">Наборы</string>
     <string name="package_manager">Установщик пакетов</string>
     <!-- General Strings -->
     <string name="general_on">Вкл</string>
@@ -148,6 +156,10 @@
     <!-- Statusbar Strings -->
     <string name="statusbar_options">Параметры строки состояния</string>
     <string name="statusbar_double_tap_sleep">Даблтап для перехода в спящий режим</string>
+    <string name="statusbar_privacy_dot_title">Приватная точка</string>
+    <string name="statusbar_privacy_dot_default">По умолчанию</string>
+    <string name="statusbar_privacy_dot_hide_location">Скрыть местоположение</string>
+    <string name="statusbar_privacy_dot_hide_all">Всегда скрывать</string>
     <string name="status_bar_toggle_brightness_title">Регулировка яркости</string>
     <string name="status_bar_toggle_brightness_summary">Регулировка яркости свайпом по строке состояния</string>
     <string name="statusbar_batterybar_title">Полоса заряда аккумулятора</string>
@@ -168,6 +180,12 @@
     <string name="remove_dev_mode_notification">Удалить уведомление о режиме разработки</string>
     <string name="remove_flashlight_notification">Удалить уведомление о фонарике</string>
     <string name="remove_low_battery_notification">Удалить уведомление о низком заряде батареи</string>
+    <string name="mute_low_battery_sound_title">Отключить звук разряженной батареи</string>
+    <string name="mute_low_battery_sound_summary">Отключить звуковой сигнал, когда заряд батареи достигнет низкого или критического уровня</string>
+    <string name="hide_notification_clear_all_title">Скрыть кнопку \"Очистить всё\"</string>
+    <string name="hide_notification_clear_all_summary">Удалить кнопку \"Очистить всё\" из панели уведомлений</string>
+    <string name="notification_pull_to_expand_title">Смахнуть вниз, чтобы развернуть уведомления</string>
+    <string name="notification_pull_to_expand_summary">Развернуть уведомление, перетащив его вниз</string>
     <string name="notif_default_expansion_title">Раскрытие уведомлений по умолчанию</string>
     <string name="notif_always_expand">Всегда разворачивать</string>
     <string name="notif_always_collapse">Всегда сворачивать</string>
@@ -360,6 +378,7 @@
     <string name="battery_text_attach_to_batterybar">Прикрепить к полосе батареи</string>
     <string name="battery_text_attach_to_batterybar_summary">Прикрепить цвет текста к цветам полосы батареи</string>
     <string name="battery_text_enable_bb_first">Включить сначала полосу батареи</string>
+    <string name="battery_remove_percentage">Удалить символ % в процентах</string>
     <!-- Battery Icon Styles -->
     <string name="battery_default">По умолчанию</string>
     <string name="battery_landscape_r_default">Пейзаж R По умолчанию</string>
@@ -699,6 +718,8 @@
     <string name="launcher_replace_lock_title">Заменить блокировку на выключение</string>
     <string name="launcher_replace_lock_summary">Замените жест блокировки (свайп вниз в недавних приложениях) функцией закрытия приложения.</string>
     <string name="remove_home_pagination">Убрать нумерацию страниц</string>
+    <string name="launcher_infinite_scroll_title">Бесконечная прокрутка</string>
+    <string name="launcher_infinite_scroll_summary">Проведите пальцем по последней странице главного экрана, чтобы вернуться к первой, и наоборот. Свайп вправо на первой странице будет работать только при отключенной полке.</string>
     <string name="launcher_themed_icons">Тематические значки</string>
     <string name="force_themed_launcher_icons">Принудительные тематические значки приложений</string>
     <string name="force_themed_launcher_icons_summary">БЕТА-ФУНКЦИЯ: принудительно использовать тематические значки для всех приложений.\nВновь включите тематические значки в панели запуска, чтобы они применялись.</string>
@@ -725,6 +746,22 @@
     <string name="disable_discover">Отключить Discover</string>
     <string name="replace_discover_with_shelf">Заменить Discover с Shelf</string>
     <string name="enable_discover">Включить Discover (поведение стоковое)</string>
+    <string name="custom_global_search">Пользовательский глобальный поиск</string>
+    <string name="custom_global_search_summary">Выберите приложение или действие для запуска с помощью ярлыка глобального поиска</string>
+    <string name="custom_global_search_explaination">Мы можем запускать любое приложение и любое действие с помощью встроенного жеста глобального поиска из лаунчера. Не стесняйтесь выбирать между приложением и активностью.</string>
+    <string name="custom_global_search_action">Действие</string>
+    <string name="custom_page_indicator_tap_title">Настроить нажатие</string>
+    <string name="custom_page_indicator_tap_summary">Выберите действие при нажатии на индикатор страницы</string>
+    <string name="custom_page_indicator_tap_explaination">Здесь вы можете выбрать, что запускать при нажатии индикатора страницы на главной странице.</string>
+    <string name="drawer_searchbar">Панель поиска</string>
+    <string name="searchbar_disable_gbsearch_title">Отключить запуск глобального поиска</string>
+    <string name="searchbar_disable_gbsearch_summary">Использовать панель поиска, как стандартную строку поиска вместо запуска глобального поиска</string>
+    <string name="searchbar_open_keyboard_title">Всегда показывать клавиатуру</string>
+    <string name="searchbar_open_keyboard_summary">Откройте клавиатуру при свайпе вверх на главном экране для поиска</string>
+    <string name="searchbar_enter_to_open_title">Введите, чтобы открыть</string>
+    <string name="searchbar_enter_to_open_summary">Нажмите Enter, чтобы открыть первый элемент в поиске</string>
+    <string name="auto_close_folder_title">Автоматическое закрытие папок</string>
+    <string name="auto_close_folder_summary">Автоматическое закрытие папок после открытия приложения</string>
     <!-- NavBar Strings -->
     <string name="navbar_title">Панель навигации</string>
     <string name="gesture_navigation_title">Навигация с помощью жестов</string>
@@ -764,6 +801,9 @@
     <string name="gesture_nav_long_swipe_fc_title">Проведите вверх, чтобы закрыть актив. приложение</string>
     <string name="circle_to_search_title">Круг поиска</string>
     <string name="circle_to_search_summary">Коснитесь и удерживайте панель руководства для начала поиска на экране.</string>
+    <string name="gesture_nav_long_press_cat">Коснитесь и удерживайте панель жестов</string>
+    <string name="gesture_nav_long_press_custom">Пользовательское действие</string>
+    <string name="gesture_nav_long_press_custom_summary">Откройте приложение или действие, коснувшись и удерживая направляющую панель жестов</string>
     <string name="gesture_nav_left_swipe_up_title">Свайп вверх слева в панели жестов</string>
     <string name="gesture_nav_right_swipe_up_title">Свайп вверх справа в панели жестов</string>
     <string name="gesture_nav_left_swipe_up_percent">Ширина области свайпа слева (%)</string>
@@ -782,6 +822,8 @@
     <string name="volume_buttons_category_title">Кнопки регулировки громкости</string>
     <string name="volbtn_music_controls_title">Управление музыкой</string>
     <string name="volbtn_music_controls_summary">Управляйте воспроизведением музыки зажатием кнопок громкости на экране блокировки</string>
+    <string name="volbtn_music_controls_son_title">Управление музыкой при включенном экране</string>
+    <string name="volbtn_music_controls_son_summary">Долгое нажатие кнопок громкости для пропуска треков даже когда экран включен</string>
     <string name="plusKey_button_category_title">Кнопка Плюс</string>
     <string name="plusKey_button_category_title_screenoff">Кнопка плюс - Выкл. экрана</string>
     <string name="plusKey_single_press_button_title">Одинарное нажатие</string>
@@ -792,6 +834,8 @@
     <string name="plusKey_double_press_button_title_screenoff">Двойное нажатие</string>
     <string name="plusKey_triple_press_button_title_screenoff">Тройное нажатие</string>
     <string name="plusKey_long_press_button_title_screenoff">Долгое нажатие</string>
+    <string name="cameraKey_button_category_title">Кнопка камеры</string>
+    <string name="cameraKey_button_category_title_screenoff">Кнопка камеры - Выключение экрана</string>
     <string name="plusKey_action_dnd">Режим \"Не беспокоить\"</string>
     <string name="plusKey_action_recorder">Запись звука</string>
     <string name="plusKey_action_browser">Браузер</string>
@@ -812,6 +856,8 @@
     <string name="lockscreen_hide_power_menu_summary">Скрыть меню включения на защищенном экране блокировки</string>
     <string name="lockscreen_remove_sos_title">Скрыть кнопку SOS</string>
     <string name="lockscreen_remove_sos_summary">Скрыть нижнюю кнопку SOS на экране блокировки</string>
+    <string name="lockscreen_keep_seen_notifications_title">Сохранять просмотренные уведомления</string>
+    <string name="lockscreen_keep_seen_notifications_summary">Показывать уведомления на экране блокировки после разблокировки и повторной блокировки</string>
     <string name="lockscreen_fingerprint">Значок отпечатка пальца</string>
     <string name="lockscreen_fp_remove_icon">Удалить значок отпечатка пальца</string>
     <string name="lockscreen_fp_custom_icon">Кастомный отпечаток пальца</string>
@@ -868,6 +914,7 @@
     <string name="depth_effect_alert_body">Используйте подходящие обои для экрана блокировки, где элементы переднего плана не загораживают часы на экране блокировки, обеспечивая как визуальную привлекательность, так и функциональную ясность на экране блокировки.\nПосле включения и установки обоев экрана блокировки модель AI автоматически попытается извлечь Сюжет с обоев.</string>
     <string name="depth_effect_ok_btn">ОК</string>
     <!-- Lockscreen Clock Strings -->
+    <string name="lockscreen_clock_design">Создать свои часы на экране блокировки</string>
     <string name="lockscreen_clock">Часы на экране блокировки</string>
     <string name="lockscreen_clock_switch">Кастомные часы на экране блокировки</string>
     <string name="lockscreen_clock_custom">Стиль часов</string>
@@ -901,6 +948,9 @@
     <string name="lockscreen_stock_clock_red_one_color">Цвет в течение 1 часа</string>
     <string name="welcome_back">С возвращением</string>
     <string name="default_user_name">Пользователь</string>
+    <!-- Fuzzy clock -->
+    <string name="fuzzy_lead_quarter_past">прошло четверть</string>
+    <string name="fuzzy_lead_to" comment="%1$s = minutes in words">%1$s to</string>
     <!-- Lockscreen 9 Strings -->
     <string name="lockscreen_9_time_title">Время</string>
     <string name="lockscreen_9_calendar">Календарь</string>
@@ -1091,6 +1141,10 @@
     <string name="package_hook_no_response">Пакет не отвечает</string>
     <string name="package_hook_bootlooped">Пакет отключен из-за сбоев при загрузке</string>
     <string name="package_not_found">Пакет не найден</string>
+    <string name="package_not_in_scope">Не включено в LSPosed</string>
+    <string name="menu_request_scope">Спросить разрешение</string>
+    <string name="scope_request_approved">Включено в LSPosed, перезапустите приложение, чтобы применить</string>
+    <string name="scope_request_failed">Запрос на разрешение не удался: %1$s</string>
     <string name="info_hooks">Хук Инфо</string>
     <string name="info_hooks_desc">Пояснение\n\n
          Адаптивность пакета означает, что все работает нормально,\n\n
@@ -1153,6 +1207,8 @@
     <string name="import_failed">Импорт не удался</string>
     <string name="more_logging_title">Больше логов</string>
     <string name="more_logging_summary">Включите дополнительное ведение журналов.\nЭто может помочь при отправке отчетов об ошибках.</string>
+    <string name="handle_installation">Обработка установки</string>
+    <string name="handle_installation_summary">Перезапустите приложение и выполните установку модуля.</string>
     <string name="settings_about_section_title">О приложении </string>
     <string name="github_repo_title">Репозиторий на GitHub</string>
     <string name="support_group_title">Группа поддержки</string>
@@ -1373,6 +1429,8 @@
     <string name="lockscreen_widgets_style1">Скругленный Material</string>
     <string name="lockscreen_widgets_style2">Квадратный Material</string>
     <string name="lockscreen_widgets_style3">Полупрозрачный</string>
+    <string name="lockscreen_widgets_style4">Жидкое стекло</string>
+    <string name="lockscreen_device_widget_liquid_glass_title">Фон «Жидкое стекло»</string>
     <!-- LS Widgets Actions -->
     <string name="camera">Камера</string>
     <string name="clock_timer">Часы/Таймер</string>
@@ -1393,6 +1451,8 @@
     <string name="widget_string">%s Виджет</string>
     <string name="battery_widget">Батарея</string>
     <string name="calendar_widget">Календарь</string>
+    <string name="calendar_permission_required">Требуется разрешение календаря</string>
+    <string name="calendar_no_events">Нет предстоящих событий</string>
     <string name="remove_widget">Удалить</string>
     <string name="remove_one_widget">Удалите один виджет</string>
     <string name="progress_type">Тип прогресса</string>
@@ -1402,6 +1462,68 @@
     <!-- Weather Widget -->
     <string name="weather_widget_temperature">Текущая температура</string>
     <string name="weather_widget_humidity">Влажность</string>
+    <string name="weather_widget_wind">Ветер</string>
+    <string name="weather_feels_like">По ощущению</string>
+    <string name="weather_uv_index">УФ индекс</string>
+    <string name="weather_pressure">Давление</string>
+    <string name="weather_rain_chance">Вероятность дождя</string>
+    <string name="weather_sunrise">Восход</string>
+    <string name="weather_sunset">Закат</string>
+    <string name="weather_daylight">Световой день</string>
+    <string name="weather_wind_direction">Направление ветра</string>
+    <string name="weather_forecast_widget">Прогноз</string>
+    <string name="weather_forecast_hourly">Почасовой</string>
+    <string name="weather_forecast_daily">Ежедневно</string>
+    <string name="weather_forecast_type">Тип прогноза</string>
+    <string name="memory_widget">ОЗУ</string>
+    <string name="steps_widget">Шаги</string>
+    <string name="steps_goal">Ежедневная цель</string>
+    <string name="steps_permission_required">Требуется разрешение на физическую активность</string>
+    <string name="alarm_widget">Следующий будильник</string>
+    <string name="storage_widget">Хранилище</string>
+    <string name="screen_time_widget">Экранное время</string>
+    <string name="screen_time_goal">Дневная цель</string>
+    <string name="data_usage_widget">Мобильные данные</string>
+    <string name="data_usage_today">Сегодня</string>
+    <string name="data_usage_month">Текущий месяц</string>
+    <string name="data_usage_period">Период</string>
+    <string name="data_usage_limit">Лимит</string>
+    <string name="network_widget">Сеть</string>
+    <string name="network_source">Источник</string>
+    <string name="network_wifi">Wi-Fi</string>
+    <string name="network_mobile">Мобильный</string>
+    <string name="network_disconnected">Отключено</string>
+    <string name="dnd_widget">Режим \"Не беспокоить\"</string>
+    <string name="dnd_on">Вкл</string>
+    <string name="dnd_off">Откл</string>
+    <string name="now_playing_widget">Сейчас играет</string>
+    <string name="now_playing_none">Не воспроизводится</string>
+    <string name="now_playing_dim">Затемнить</string>
+    <string name="now_playing_rim_art">Цветная рамка альбома</string>
+    <string name="now_playing_swipe">Проведите по экрану, чтобы сменить трек</string>
+    <string name="now_playing_idle_art">Оформление, когда ничего не играет</string>
+    <string name="usage_access_required">Требуется доступ к использованию</string>
+    <string name="alarm_none">Нет будильника</string>
+    <string name="alarm_today">Сегодня</string>
+    <string name="alarm_tomorrow">Завтра</string>
+    <string name="alarm_in">в %1$s</string>
+    <!-- Clock face data -->
+    <string name="data_all_day">Весь день</string>
+    <string name="data_charged">Заряжено</string>
+    <string name="data_charging">Зарядка</string>
+    <string name="data_charging_left" comment="%1$s = time until full, e.g. 1 h 20 min">Заряжается · %1$s осталось</string>
+    <string name="data_happening_now">Сейчас</string>
+    <string name="data_hours_minutes" comment="%1$d = hours, %2$d = minutes">%1$d ч %2$d мин</string>
+    <string name="data_in_minutes" comment="%1$d = minutes until the event starts">В %1$d мин</string>
+    <string name="data_minutes" comment="%1$d = minutes">%1$d мин</string>
+    <string name="data_no_alarm">Нет будильника</string>
+    <string name="data_no_events">Нет предстоящих событий</string>
+    <string name="data_no_media">Не воспроизводится</string>
+    <string name="data_not_charging">Не заряжается</string>
+    <string name="data_sunrise">Восход</string>
+    <string name="data_sunset">Закат</string>
+    <string name="data_tomorrow" comment="%1$s = time or All day">Завтра %1$s</string>
+    <string name="data_uv" comment="%1$s = UV index number">УФ %1$s</string>
     <!-- Lockscreen Now Bar -->
     <string name="lockscreen_now_bar_title">Now Bar на экране блокировки</string>
     <string name="lockscreen_now_bar_enabled_title">Вкл. Now Bar на экране блокировки</string>
@@ -1410,7 +1532,20 @@
     <string name="lockscreen_now_bar_notifications">Показывать уведомления</string>
     <string name="lockscreen_now_bar_notifications_summary">Показывать последнее полученное уведомление в now bar</string>
     <string name="lockscreen_now_bar_bottom_margin">Now bar в нижней части</string>
+    <string name="lockscreen_now_bar_side_margin">Now bar отступ сбоку</string>
+    <string name="lockscreen_now_bar_side_margin_summary">Отрицательные значения расширяют полосу по краям экрана, положительные значения сужают</string>
+    <string name="lockscreen_now_bar_liquid_glass">Жидкое стекло</string>
+    <string name="lockscreen_now_bar_liquid_glass_summary">Размытие обоев позади бара, окрашенных в цвет фона</string>
+    <string name="lockscreen_now_bar_glass_tint">Интенсивность цвета стекла</string>
+    <string name="lockscreen_now_bar_glass_rim">Тонированный ободок</string>
+    <string name="lockscreen_now_bar_glass_rim_summary">Окантуйте стеклянную рамку цветом фона или музыкальным акцентом альбома</string>
+    <string name="lockscreen_now_bar_pages">Бары</string>
     <string name="lockscreen_now_bar_music">Музыка в now bar</string>
+    <string name="lockscreen_now_bar_battery_voltage">Напряжение зарядки</string>
+    <string name="lockscreen_now_bar_battery_voltage_summary">Показывать зарядное напряжение во время зарядки</string>
+    <string name="lockscreen_now_bar_battery_time_remaining">Время до полной зарядки</string>
+    <string name="lockscreen_now_bar_battery_time_remaining_summary">Показывать ожидаемое время до полного заряда батареи во время зарядки</string>
+    <string name="lockscreen_now_bar_battery_time_to_full">%s до полной зарядки</string>
     <string name="lockscreen_now_bar_music_extended_player">Расширенный плеер</string>
     <string name="lockscreen_now_bar_music_extended_player_summary">Показывать расширенный плеер вnow bar, нажав на обложку альбома</string>
     <string name="lockscreen_now_bar_music_extended_player_background">Расширенный плеер в режиме фона</string>
@@ -1465,6 +1600,13 @@
     <string name="peek_clear_all_count_summary">Кнопка Очистить все будет отображаться только в том случае, если уведомления будут больше, чем выбранное число</string>
     <!-- Lag Fix Strings -->
     <string name="fix_lag_title">Исправление задержки приложения</string>
+    <string name="panorama_category">Просмотр без границ</string>
+    <string name="panorama_three_split_title">Разделенный вид</string>
+    <string name="panorama_three_split_summary">1 вверху, 2 внизу · перетащить в трех приложениях</string>
+    <string name="panorama_floating_windows_title">Плавающие окна</string>
+    <string name="panorama_floating_windows_summary">Несколько маленьких окон одновременно</string>
+    <string name="panorama_max_windows_title">Лимит отображения</string>
+    <string name="panorama_reboot_info">Перезагрузите для применения изменений</string>
     <string name="fix_lag_summary">Исправить ​​задержку при открытии приложения из последних</string>
     <string name="fix_lag_force_all_apps_title">Принудительно все приложения</string>
     <string name="fix_lag_force_all_apps_summary">Заставить все приложения использовать исправление.\nВнимание: это может вызвать странные проблемы, используйте на свой страх и риск!</string>
@@ -1543,11 +1685,167 @@
     <string name="height">Высота</string>
     <!-- Icon Packs -->
     <!-- Icon Packs -->
-    <string name="panorama_category">Безграничный вид</string>
-    <string name="panorama_three_split_title">Три части</string>
-    <string name="panorama_three_split_summary">1 сверху · 2 снизу · три приложения</string>
-    <string name="panorama_floating_windows_title">Плавающие окна</string>
-    <string name="panorama_floating_windows_summary">Несколько окон одновременно</string>
-    <string name="panorama_max_windows_title">Лимит отображения</string>
-    <string name="panorama_reboot_info">Перезагрузите телефон для применения</string>
+    <string name="icon_packs_title">Наборы иконок</string>
+    <string name="icon_pack_selection_title">Выбрать набор</string>
+    <string name="icon_pack_customization_title">Настроить значки</string>
+    <string name="menu_more_info">Подробнее</string>
+    <string name="menu_show_icons">Показать значки</string>
+    <string name="select_replacement_icon">Выберите значок замены</string>
+    <string name="icon_default">По умолчанию</string>
+    <string name="partially_enabled">(Частично включено)</string>
+    <string name="icon_pack_icon_disabled">Выключено</string>
+    <string name="icon_pack_unknown_author">автор неизвестен</string>
+    <string name="icon_pack_unknown_name">Неизвестный набор значков</string>
+    <string name="icon_pack_pack_reset">Сбросить значки</string>
+    <string name="icon_pack_info">Информация о наборе значков</string>
+    <string name="no_icon_pack_installed">Пакет значков не установлен</string>
+    <string name="icon_pack_disclaimer_title">Отказ от ответственности</string>
+    <string name="icon_pack_disclaimer_desc">Пакеты значков не разрабатываются OxygenCustomizer. Команда OxygenCustomizer не может обеспечить поддержку пакетов значков. Поддержка относительно того, как OxygenCustomizer обрабатывает пакеты значков, будет предоставляться только разработчикам соответствующих пакетов.\n\nИнструкции по сбору пакета значков можно найти в руководстве здесь: %s</string>
+    <!-- Notification style packs -->
+    <string name="notification_style_packs_title">Наборы стилей уведомлений</string>
+    <string name="notification_style_pack_reset">Сбросить стиль</string>
+    <string name="no_notification_style_pack_installed">Не установлен набор стилей уведомлений</string>
+    <string name="qs_style_packs_title">Наборы стилей QS</string>
+    <string name="qs_style_pack_reset">Сбросить стиль</string>
+    <string name="no_qs_style_pack_installed">Пакет быстрых настроек не установлен</string>
+    <string name="qs_style_pack_disclaimer_desc">Наборы стилей QS не разрабатываются компанией OxygenCustomizer. Команда OxygenCustomizer не может предоставить им поддержку. Поддержка относительно того, как OxygenCustomizer обрабатывает наборы стилей QS, будет предоставляться только разработчикам соответствующих наборов.\n\nНабор объявляет одно действие для каждого стиля с помощью действия it.dhd.oxygencustomizer.qsstyle и массив строк, названный в честь этого действия, содержащий значения стиля.</string>
+    <string name="qs_tile_border_category_title">Край плитки</string>
+    <string name="qs_tile_border_title">Нарисовать край плитки</string>
+    <string name="qs_tile_border_width_title">Ширина края</string>
+    <string name="qs_tile_border_color_title">Цвет края</string>
+    <string name="qs_tile_border_active_title">Край на активных плитках</string>
+    <string name="qs_tile_border_pack_active">Применен набор стилей QS, ему принадлежит край плитки</string>
+    <string name="notification_style_pack_disclaimer_desc">OxygenCustomizer не разрабатывает и не распространяет пакеты стилей уведомлений. Таким образом, команда OxygenCustomizer не может обеспечить их поддержку. Поддержка в отношении того, как OxygenCustomizer обрабатывает пакеты стилей уведомлений, будет предоставляться только разработчикам соответствующих пакетов.
+
+Для получения инструкций о том, как создать пакет стилей уведомлений, пожалуйста, ознакомьтесь с шаблоном здесь:%s</string>
+    <!-- Clock designer -->
+    <string name="designer_sheet_depth">Глубина</string>
+    <string name="designer_depth_settings">Настройки глубины обоев</string>
+    <string name="designer_depth_missing">Темы пока нет: измените обои экрана блокировки, чтобы создать ее</string>
+    <string name="designer_above_subject">Перед объектом</string>
+    <string name="designer_undo">Отменить</string>
+    <string name="designer_redo">Повторить</string>
+    <string name="designer_save">Сохранить</string>
+    <string name="designer_export">Экспорт</string>
+    <string name="designer_import">Импорт</string>
+    <string name="designer_my_designs">Мои проекты</string>
+    <string name="designer_save_title">Сохранить проект</string>
+    <string name="designer_export_title">Экспорт проекта</string>
+    <string name="designer_design_name">Проект %1$d</string>
+    <string name="designer_saved">Проект сохранен</string>
+    <string name="designer_exported">Проект экспортирован</string>
+    <string name="designer_export_failed">Не удалось сохранить проект</string>
+    <string name="designer_import_failed">Не удалось импортировать проект</string>
+    <string name="designer_delete_design">Удалить этот проект?</string>
+    <string name="designer_image_failed">Не удалось загрузить изображение</string>
+    <string name="designer_scope_large">Большой</string>
+    <string name="designer_scope_small">Маленький</string>
+    <string name="designer_scope_aod">AOD</string>
+    <string name="designer_presets">Лица</string>
+    <string name="designer_add_element">Добавить элемент</string>
+    <string name="designer_items">Элементы</string>
+    <string name="designer_layers">Слои</string>
+    <string name="designer_clock">Часы</string>
+    <string name="designer_visible">Видимый</string>
+    <string name="designer_size">Размер</string>
+    <string name="designer_weight">Плотность</string>
+    <string name="designer_width">Ширина</string>
+    <string name="designer_tracking">Межбуквенный интервал</string>
+    <string name="designer_line_height">Высота линии</string>
+    <string name="designer_tint">Сила эффекта</string>
+    <string name="designer_rotation">Вращение</string>
+    <string name="designer_opacity">Непрозрачность</string>
+    <string name="designer_color">Цвет</string>
+    <string name="designer_font">Шрифт</string>
+    <string name="designer_font_default">По умолчанию</string>
+    <string name="designer_glass">Жидкое стекло</string>
+    <string name="designer_effect_solid">Сплошной</string>
+    <string name="designer_align_start">Начало</string>
+    <string name="designer_align_center">Центр</string>
+    <string name="designer_align_end">Конец</string>
+    <string name="designer_move_back">Переместить назад</string>
+    <string name="designer_move_front">Переместить вперед</string>
+    <string name="designer_move_to_back">На задний план</string>
+    <string name="designer_move_to_front">На передний план</string>
+    <string name="designer_remove">Удалить</string>
+    <string name="designer_reset">Сбросить</string>
+    <string name="designer_done">Готово</string>
+    <string name="designer_back">Назад</string>
+    <string name="designer_color_source">Цвет</string>
+    <string name="designer_color_custom">Выбрать цвет</string>
+    <string name="designer_color_text">Основной</string>
+    <string name="designer_color_accent1">Акцент 1</string>
+    <string name="designer_color_accent2">Акцент 2</string>
+    <string name="designer_color_accent3">Акцент 3</string>
+    <string name="designer_effect">Эффект</string>
+    <string name="designer_align">Выравнивание</string>
+    <string name="designer_order">Порядок</string>
+    <string name="designer_style">Стиль</string>
+    <string name="designer_text_section">Текст</string>
+    <string name="designer_layout">Разметка</string>
+    <string name="designer_actions">Действия</string>
+    <string name="designer_parent">Элемент</string>
+    <string name="designer_content">Текст</string>
+    <string name="designer_date_format">Формат даты</string>
+    <string name="designer_text">Текст</string>
+    <string name="designer_text_default">Привет</string>
+    <string name="designer_aod_style">Стиль AOD</string>
+    <string name="designer_aod_none">Нормальный</string>
+    <string name="designer_aod_thin">Тонкий</string>
+    <string name="designer_aod_outline">Контур</string>
+    <string name="designer_aod_thin_outline">Тонкий контур</string>
+    <string name="designer_aod_hide">Скрытый</string>
+    <string name="designer_element_time">Время</string>
+    <string name="designer_element_hours">Часы</string>
+    <string name="designer_element_minutes">Минуты</string>
+    <string name="designer_element_date">Дата</string>
+    <string name="designer_element_hands">Стрелки</string>
+    <string name="designer_element_icon">Значок</string>
+    <string name="designer_element_card">Карта</string>
+    <string name="designer_element_ring">Кольцо</string>
+    <string name="designer_element_bar">Панель</string>
+    <string name="designer_element_image">Изображение</string>
+    <string name="designer_element_spacer">Разделитель</string>
+    <string name="designer_element_weather">Погода</string>
+    <string name="designer_element_device_widget">Виджет устройства</string>
+    <string name="designer_element_widget_big">Большой виджет</string>
+    <string name="designer_element_widget_small">Маленький виджет</string>
+    <string name="designer_widget">Виджет</string>
+    <string name="designer_element_device_item">Элемент устройства</string>
+    <string name="designer_widget_size">Размер</string>
+    <string name="designer_widget_big">Большой</string>
+    <string name="designer_widget_small">Маленький</string>
+    <string name="designer_widget_settings">Настройки виджета</string>
+    <string name="designer_mode_title">Редактор экрана блокировки</string>
+    <string name="designer_mode_summary">Объедините часы, погоду и виджеты в одном стиле</string>
+    <string name="keep_large_clock_title">Сохранить большие часы</string>
+    <string name="keep_large_clock_summary">Не переключать на маленькие часы при получении уведомлений</string>
+    <string name="lockscreen_third_party_widgets_title">Сторонние виджеты экрана блокировки</string>
+    <string name="lockscreen_third_party_widgets_summary">Добавьте сторонние виджеты Android 1x1 и 2x1 к выбору виджетов на экране блокировки и сетку (требуются обои в области LSPosed)</string>
+    <string name="designer_cancel">Отмена</string>
+    <string name="designer_group_items">Группировать элементы</string>
+    <string name="designer_group">Группа</string>
+    <string name="designer_ungroup">Разгруппировать</string>
+    <string name="designer_distribute_horizontal">Распределить горизонтально</string>
+    <string name="designer_distribute_vertical">Распределить вертикально</string>
+    <string name="designer_distribute_hint">Равный интервал требует не менее 3 элементов в группе</string>
+    <string name="designer_apply">Применить</string>
+    <string name="designer_title">Часы экрана блокировки</string>
+    <string name="designer_sheet_style">Стиль</string>
+    <string name="designer_sheet_faces">Циферблат</string>
+    <string name="designer_position">Расположение</string>
+    <string name="designer_position_left">По левому краю</string>
+    <string name="designer_position_center">По горизонтали</string>
+    <string name="designer_position_right">По правому краю</string>
+    <string name="designer_faces_hint">Выберите циферблат, затем коснитесь любой его части в предварительном просмотре, чтобы настроить его.</string>
+    <string name="designer_sheet_add">Добавить компоненты</string>
+    <string name="designer_sheet_layers">Слои</string>
+    <string name="designer_faces">Циферблаты</string>
+    <string name="designer_fonts">Шрифты</string>
+    <string name="designer_effects_title">Эффекты</string>
+    <string name="designer_colors">Цвета</string>
+    <string name="designer_your_designs">Ваши проекты</string>
+    <string name="designer_your_designs_summary">Создавайте собственные часы для крупного, маленького и AOD экрана блокировки</string>
+    <string name="designer_your_design">Ваш проект</string>
+    <string name="designer_font_import_failed">Не удалось импортировать шрифт</string>
 </resources>

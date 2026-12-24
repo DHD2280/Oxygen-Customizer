@@ -45,6 +45,11 @@
     <string name="installation_failed_desc">Nhật ký đã được lưu vào thư mục tài liệu.</string>
     <string name="logs">Nhật ký</string>
     <string name="toast_skipped_installation">Đã bỏ qua cài đặt. Một số chức năng có thể không hoạt động bình thường.</string>
+    <string name="installation_mode_title">Chế độ cài đặt</string>
+    <string name="installation_full_title">Cài đặt hoàn chỉnh</string>
+    <string name="installation_xposed_title">Chỉ Xposed</string>
+    <string name="installation_full_summary">Cài đặt mô-đun lớp phủ.\nĐề xuất</string>
+    <string name="installation_xposed_summary">Tránh cài đặt mô-đun và chỉ sử dụng các tinh chỉnh và tùy chỉnh của Xposed.\nTính năng tùy chỉnh giao diện bị hạn chế.</string>
     <!-- Buttons -->
     <string name="btn_select">Chọn</string>
     <string name="btn_skip">Bỏ qua</string>
@@ -60,6 +65,7 @@
     <string name="btn_apply">Áp dụng</string>
     <!-- Dialogs -->
     <string name="installing">Đang cài</string>
+    <string name="uninstalling">Đang gỡ cài đặt</string>
     <string name="loading_dialog_wait">Vui lòng chờ</string>
     <string name="optimizing">Đang tối ưu</string>
     <!-- Main Activity -->
@@ -359,6 +365,7 @@
     <string name="battery_text_attach_to_batterybar">Gắn vào thanh Pin</string>
     <string name="battery_text_attach_to_batterybar_summary">Gắn màu văn bản vào màu của thanh pin</string>
     <string name="battery_text_enable_bb_first">Bật thanh pin trước</string>
+    <string name="battery_remove_percentage">Xóa ký hiệu % trong văn bản phần trăm</string>
     <!-- Battery Icon Styles -->
     <string name="battery_default">Mặc định</string>
     <string name="battery_landscape_r_default">Ngang sang phải mặc định</string>
@@ -805,6 +812,8 @@
     <string name="plusKey_double_press_button_title_screenoff">Double Press</string>
     <string name="plusKey_triple_press_button_title_screenoff">Triple Press</string>
     <string name="plusKey_long_press_button_title_screenoff">Long Press</string>
+    <string name="cameraKey_button_category_title">Nút Camera</string>
+    <string name="cameraKey_button_category_title_screenoff">Nút Camera - Tắt màn</string>
     <string name="plusKey_action_dnd">Do Not Disturb</string>
     <string name="plusKey_action_recorder">Audio Recorder</string>
     <string name="plusKey_action_browser">Browser</string>
@@ -913,6 +922,7 @@
     <string name="lockscreen_stock_clock_red_one_color">Màu cho số 1 trong đồng hồ</string>
     <string name="welcome_back">Chào mừng trở lại</string>
     <string name="default_user_name">Người dùng</string>
+    <!-- Fuzzy clock -->
     <!-- Lockscreen 9 Strings -->
     <string name="lockscreen_9_time_title">Bây giờ là</string>
     <string name="lockscreen_9_calendar">Lịch</string>
@@ -1163,6 +1173,8 @@ Gói không phản hồi nghĩa là ứng dụng có thể chưa được bật 
     <string name="import_failed">Nhập thất bại</string>
     <string name="more_logging_title">Thêm nhật ký</string>
     <string name="more_logging_summary">Bật ghi log chi tiết hơn.\nĐiều này có thể giúp khi gửi báo cáo lỗi.</string>
+    <string name="handle_installation">Quản lý cài đặt</string>
+    <string name="handle_installation_summary">Khởi động lại ứng dụng và tiến hành cài đặt mô-đun.</string>
     <string name="settings_about_section_title">Giới thiệu</string>
     <string name="github_repo_title">Kho lưu trữ GitHub</string>
     <string name="support_group_title">Nhóm hỗ trợ</string>
@@ -1410,6 +1422,7 @@ Gói không phản hồi nghĩa là ứng dụng có thể chưa được bật 
     <!-- Weather Widget -->
     <string name="weather_widget_temperature">Nhiệt độ hiện tại</string>
     <string name="weather_widget_humidity">Độ ẩm</string>
+    <!-- Clock face data -->
     <!-- Lockscreen Now Bar -->
     <string name="lockscreen_now_bar_title">Thanh Now màn hình khóa</string>
     <string name="lockscreen_now_bar_enabled_title">Bật thanh thông báo Now trên màn hình khóa</string>
@@ -1552,4 +1565,23 @@ Lưu ý: không phải tất cả trình phát đều được hỗ trợ.</stri
     <string name="height">Chiều cao</string>
     <!-- Icon Packs -->
     <!-- Icon Packs -->
+    <string name="icon_packs_title">Gói biểu tượng</string>
+    <string name="icon_pack_selection_title">Chọn gói</string>
+    <string name="icon_pack_customization_title">Tùy chỉnh biểu tượng</string>
+    <string name="menu_more_info">Thêm thông tin</string>
+    <string name="menu_show_icons">Hiện biểu tượng</string>
+    <string name="select_replacement_icon">Chọn biểu tượng thay thế</string>
+    <string name="icon_default">Mặc định</string>
+    <string name="partially_enabled">(Đã bật một phần)</string>
+    <string name="icon_pack_icon_disabled">Đã tắt</string>
+    <string name="icon_pack_author">bởi %s</string>
+    <string name="icon_pack_unknown_author">của tác giả vô danh</string>
+    <string name="icon_pack_unknown_name">Gói biểu tượng không xác định</string>
+    <string name="icon_pack_pack_reset">Đặt lại biểu tượng</string>
+    <string name="icon_pack_info">Thông tin gói biểu tượng</string>
+    <string name="no_icon_pack_installed">Không có gói biểu tượng nào được cài đặt</string>
+    <string name="icon_pack_disclaimer_title">Tuyên bố miễn trừ trách nhiệm</string>
+    <string name="icon_pack_disclaimer_desc">OxygenCustomizer không phát triển hoặc phân phối các gói biểu tượng. Do đó, nhóm OxygenCustomizer không thể hỗ trợ các gói biểu tượng. Việc hỗ trợ liên quan đến cách OxygenCustomizer xử lý các gói biểu tượng sẽ chỉ được cung cấp cho các nhà phát triển gói tương ứng.\n\nĐể biết hướng dẫn về cách biên dịch gói biểu tượng, vui lòng tham khảo hướng dẫn tại đây: %s</string>
+    <!-- Notification style packs -->
+    <!-- Clock designer -->
 </resources>
