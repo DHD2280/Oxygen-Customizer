@@ -195,6 +195,7 @@ public class QsTileCustomization extends XposedMods {
     // Qs Tile Colors Base
     private boolean qsCustomTileColors = false; // Main Switch OOS15
     private int qsInactiveColor, qsActiveColor, qsDisabledColor;
+    private List<Object> mAppliedTileColors = null;
     private boolean qsInactiveColorEnabled = false, qsActiveColorEnabled = false, qsDisabledColorEnabled = false;
 
     // Qs Tile Radius
@@ -310,11 +311,11 @@ public class QsTileCustomization extends XposedMods {
         // Base
         qsCustomTileColors = Xprefs.getBoolean(QS_TILE_CUSTOM_COLORS_SWITCH, false);
         qsActiveColorEnabled = Xprefs.getBoolean(QS_TILE_ACTIVE_COLOR_ENABLED, false);
-        qsActiveColor = Xprefs.getInt(QS_TILE_ACTIVE_COLOR, Color.RED);
+        qsActiveColor = Xprefs.getInt(QS_TILE_ACTIVE_COLOR, Color.WHITE);
         qsInactiveColorEnabled = Xprefs.getBoolean(QS_TILE_INACTIVE_COLOR_ENABLED, false);
-        qsInactiveColor = Xprefs.getInt(QS_TILE_INACTIVE_COLOR, Color.GRAY);
+        qsInactiveColor = Xprefs.getInt(QS_TILE_INACTIVE_COLOR, Color.WHITE);
         qsDisabledColorEnabled = Xprefs.getBoolean(QS_TILE_DISABLED_COLOR_ENABLED, false);
-        qsDisabledColor = Xprefs.getInt(QS_TILE_DISABLED_COLOR, Color.DKGRAY);
+        qsDisabledColor = Xprefs.getInt(QS_TILE_DISABLED_COLOR, Color.WHITE);
         // Media
         qsCustomMediaTileColor = Xprefs.getBoolean(QS_MEDIA_TILE_CUSTOM_COLOR, false);
         qsMediaTileColor = Xprefs.getInt(QS_MEDIA_TILE_COLOR, Color.WHITE);
@@ -376,6 +377,9 @@ public class QsTileCustomization extends XposedMods {
         mTrasformationsEnabled = Xprefs.getBoolean(QS_TILE_ANIMATION_TRANSFORMATIONS_SWITCH, false);
         mTrasformations = Integer.parseInt(Xprefs.getString(QS_TILE_ANIMATION_TRANSFORMATIONS, "1"));
 
+        List<Object> tileColors = tileColorState();
+        if (Key.length == 0) mAppliedTileColors = tileColors;
+
         if (Key.length > 0) {
             for (String k : QS_UPDATE_PREFS) {
                 if (Key[0].equals(k)) {
@@ -406,7 +410,10 @@ public class QsTileCustomization extends XposedMods {
                         Key[0].equals(QS_TILE_INACTIVE_COLOR_HIGHLIGHT_ICON) ||
                         Key[0].equals(QS_MEDIA_TILE_CUSTOM_COLOR) ||
                         Key[0].equals(QS_MEDIA_TILE_COLOR)) {
-                    updateTileColors();
+                    if (!tileColors.equals(mAppliedTileColors)) {
+                        mAppliedTileColors = tileColors;
+                        updateTileColors();
+                    }
                 }
                 if (Key[0].equals(QS_TILE_HIGHTLIGHT_RADIUS_TOTAL) ||
                         Key[0].equals(QS_TILE_RADIUS_TOTAL) ||
@@ -1715,6 +1722,15 @@ public class QsTileCustomization extends XposedMods {
                             .newInstance(getBlendMode(), qsBrightnessBackgroundColor, qsBrightnessBackgroundColor);
             default -> null;
         };
+    }
+
+    private List<Object> tileColorState() {
+        return Arrays.asList(qsLabelsHide, qsLabelsColorEnabled, qsLabelsColor,
+                qsCustomTileColors, qsActiveColorEnabled, qsActiveOOS16Accent, qsActiveColor,
+                qsInactiveColorEnabled, qsInactiveColor, qsDisabledColor,
+                qsCustomHighlightTileColors, qsActiveColorHighlight, qsInactiveColorHighlight, qsDisabledColorHighlight,
+                qsCustomHighlightIconTileColors, qsActiveColorHighlightIcon, qsInactiveColorHighlightIcon,
+                qsDisabledColorHighlightIcon, qsCustomMediaTileColor, qsMediaTileColor);
     }
 
     private void updateTileColors() {

@@ -109,6 +109,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.res.ResourcesCompat;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import io.github.libxposed.api.XposedModuleInterface;
@@ -235,6 +236,8 @@ public class BatteryStyleManager extends XposedMods {
         mBatteryStockMarginRight = mContext.getResources().getDimensionPixelSize(mContext.getResources().getIdentifier("op_status_bar_battery_icon_margin_right", "dimen", mContext.getPackageName()));
     }
 
+    private List<Object> mAppliedTextState = null;
+
     @SuppressWarnings("DiscouragedApi")
     @Override
     public void onPreferenceUpdated(String... Key) {
@@ -323,6 +326,9 @@ public class BatteryStyleManager extends XposedMods {
             }
         }
 
+        List<Object> textState = batteryTextState();
+        if (Key.length == 0) mAppliedTextState = textState;
+
         if (Key.length > 0 &&
                 (Key[0].equals(BATTERY_TEXT_ATTACH_TO_BB) ||
                         Key[0].equals(BATTERY_TEXT_INDICATE_CHARGING) ||
@@ -330,7 +336,9 @@ public class BatteryStyleManager extends XposedMods {
                         Key[0].equals(BATTERY_TEXT_INDICATE_POWERSAVE) ||
                         Key[0].equals(BATTERY_TEXT_CHARGING_COLOR) ||
                         Key[0].equals(BATTERY_TEXT_FAST_COLOR) ||
-                        Key[0].equals(BATTERY_TEXT_POWERSAVE_COLOR))) {
+                        Key[0].equals(BATTERY_TEXT_POWERSAVE_COLOR)) &&
+                !textState.equals(mAppliedTextState)) {
+            mAppliedTextState = textState;
             if (!mTextAttachBatteryBar) {
                 try {
                     BatteryBarView.unRegisterListener(mColorListener);
@@ -343,6 +351,11 @@ public class BatteryStyleManager extends XposedMods {
         }
 
         if (!oos13) refreshAllBatteryIcons();
+    }
+
+    private List<Object> batteryTextState() {
+        return Arrays.asList(mTextAttachBatteryBar, mIndicateCharging, mTextChargingColor,
+                mIndicateFast, mTextFastColor, mIndicatePowerSave, mTextPowerSaveColor);
     }
 
     @Override
