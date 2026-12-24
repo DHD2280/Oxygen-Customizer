@@ -39,6 +39,7 @@ public class QSTiles extends XposedMods {
     private static int QSColQtyL = QS_COL_NOT_SET;
 
     private boolean mCustomizeQSTiles = false;
+    private List<Object> mAppliedLayout = null;
 
     public QSTiles(Context context) {
         super(context);
@@ -48,18 +49,18 @@ public class QSTiles extends XposedMods {
     public void onPreferenceUpdated(String... Key) {
         if (Xprefs == null) return;
 
-        List<Object> oldLayout = qsLayoutState();
-
         mCustomizeQSTiles = Xprefs.getBoolean(QS_CUSTOMIZE_TILES, false);
         QQSTileQty = Xprefs.getInt(QS_QUICK_TILES, QQS_NOT_SET);
         QSRowQty = Xprefs.getInt(QS_ROWS, QS_ROW_NOT_SET);
         QSColQty = Xprefs.getInt(QS_COLUMNS, QS_COL_NOT_SET);
         QSColQtyL = Xprefs.getInt(QS_COLUMNS_LANDSCAPE, QS_COL_NOT_SET);
 
-        // Only force the SystemUI refresh when the layout really changed: the app writes default
-        // values the first time a page is shown, which also arrives here as an update.
+        List<Object> layout = qsLayoutState();
+        if (Key.length == 0) mAppliedLayout = layout;
+
         if (Key.length > 0 && Arrays.asList(QS_TILES_PREFS).contains(Key[0])
-                && !oldLayout.equals(qsLayoutState())) {
+                && !layout.equals(mAppliedLayout)) {
+            mAppliedLayout = layout;
             SystemUtils.doubleToggleDarkMode();
         }
     }

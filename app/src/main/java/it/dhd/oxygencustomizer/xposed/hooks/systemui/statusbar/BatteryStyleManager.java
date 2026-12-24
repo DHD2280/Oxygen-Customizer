@@ -236,11 +236,11 @@ public class BatteryStyleManager extends XposedMods {
         mBatteryStockMarginRight = mContext.getResources().getDimensionPixelSize(mContext.getResources().getIdentifier("op_status_bar_battery_icon_margin_right", "dimen", mContext.getPackageName()));
     }
 
+    private List<Object> mAppliedTextState = null;
+
     @SuppressWarnings("DiscouragedApi")
     @Override
     public void onPreferenceUpdated(String... Key) {
-
-        List<Object> oldTextState = batteryTextState();
 
         BatteryStyle = Integer.parseInt(Xprefs.getString(CUSTOM_BATTERY_STYLE, String.valueOf(BATTERY_STYLE_CUSTOM_RLANDSCAPE)));
         boolean hidePercentage = Xprefs.getBoolean(CUSTOM_BATTERY_HIDE_PERCENTAGE, false);
@@ -326,6 +326,9 @@ public class BatteryStyleManager extends XposedMods {
             }
         }
 
+        List<Object> textState = batteryTextState();
+        if (Key.length == 0) mAppliedTextState = textState;
+
         if (Key.length > 0 &&
                 (Key[0].equals(BATTERY_TEXT_ATTACH_TO_BB) ||
                         Key[0].equals(BATTERY_TEXT_INDICATE_CHARGING) ||
@@ -334,9 +337,8 @@ public class BatteryStyleManager extends XposedMods {
                         Key[0].equals(BATTERY_TEXT_CHARGING_COLOR) ||
                         Key[0].equals(BATTERY_TEXT_FAST_COLOR) ||
                         Key[0].equals(BATTERY_TEXT_POWERSAVE_COLOR)) &&
-                // The app writes default colors the first time the battery page is shown; skip the
-                // dark mode refresh unless a value really changed.
-                !oldTextState.equals(batteryTextState())) {
+                !textState.equals(mAppliedTextState)) {
+            mAppliedTextState = textState;
             if (!mTextAttachBatteryBar) {
                 try {
                     BatteryBarView.unRegisterListener(mColorListener);
