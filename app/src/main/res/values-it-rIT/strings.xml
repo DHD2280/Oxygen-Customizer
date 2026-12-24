@@ -137,6 +137,8 @@
     <string name="sound">Suono</string>
     <string name="misc">Varie</string>
     <string name="colors">Colori</string>
+    <string name="theming">Aspetto e Temi</string>
+    <string name="theming_packs">Pacchetti</string>
     <string name="package_manager">Package Manager</string>
     <!-- General Strings -->
     <string name="general_on">On</string>
@@ -173,6 +175,12 @@
     <string name="remove_dev_mode_notification">Rimuovi notifica sviluppatore</string>
     <string name="remove_flashlight_notification">Rimuovi notifica torcia</string>
     <string name="remove_low_battery_notification">Rimuovi notifica batteria scarica</string>
+    <string name="mute_low_battery_sound_title">Disattiva suono batteria scarica</string>
+    <string name="mute_low_battery_sound_summary">Silenzia il segnale acustico che si attiva quando la batteria raggiunge livelli bassi e critici</string>
+    <string name="hide_notification_clear_all_title">Nascondi il pulsante Cancella tutto</string>
+    <string name="hide_notification_clear_all_summary">Rimuovi il pulsante \"Cancella tutto\" dal pannello delle notifiche</string>
+    <string name="notification_pull_to_expand_title">Scorri verso il basso per espandere le notifiche</string>
+    <string name="notification_pull_to_expand_summary">Espandi una notifica trascinandola verso il basso</string>
     <string name="notif_default_expansion_title">Espansione predefinita notifiche</string>
     <string name="notif_always_expand">Espandi sempre</string>
     <string name="notif_always_collapse">Comprimi sempre</string>
@@ -703,6 +711,8 @@
     <string name="launcher_replace_lock_title">Sostituisci blocco con Kill</string>
     <string name="launcher_replace_lock_summary">Sostituisci il gesto di blocco (scorri verso il basso nelle app recenti) con la funzione di chiusura dell\'app.</string>
     <string name="remove_home_pagination">Rimuovi impaginazione Home</string>
+    <string name="launcher_infinite_scroll_title">Scorrimento infinito</string>
+    <string name="launcher_infinite_scroll_summary">Scorri oltre l\'ultima pagina della schermata iniziale per tornare alla prima, e viceversa. Lo scorrimento verso destra nella prima pagina funzionerà solo quando la funzione \"Scheda\" è disabilitata.</string>
     <string name="launcher_themed_icons">Icone a tema</string>
     <string name="force_themed_launcher_icons">Forza icone delle app a tema</string>
     <string name="force_themed_launcher_icons_summary">FUNZIONE BETA: forza le icone a tema per tutte le app.\nRiattiva le icone a tema nel launcher per applicarle.</string>
@@ -784,6 +794,9 @@
     <string name="gesture_nav_long_swipe_fc_title">Scorri verso l\'alto per chiudere l\'app in primo piano</string>
     <string name="circle_to_search_title">Cerchia per cercare</string>
     <string name="circle_to_search_summary">Tocca e tieni premuta la barra guida dei gesti per iniziare a cercare contenuti sullo schermo.</string>
+    <string name="gesture_nav_long_press_cat">Tocca e tieni premuta la barra dei gesti</string>
+    <string name="gesture_nav_long_press_custom">Azione personalizzata</string>
+    <string name="gesture_nav_long_press_custom_summary">Apri un\'app o un\'attività tenendo premuta la barra della guida ai gesti</string>
     <string name="gesture_nav_left_swipe_up_title">Scorri verso l\'alto dal lato sinistro della NavBar</string>
     <string name="gesture_nav_right_swipe_up_title">Scorri verso l\'alto dal lato destro della NavBar</string>
     <string name="gesture_nav_left_swipe_up_percent">Larghezza area swipe-up sinistra (%)</string>
@@ -802,6 +815,8 @@
     <string name="volume_buttons_category_title">Pulsanti Volume</string>
     <string name="volbtn_music_controls_title">Controlli musicali con pulsanti volume</string>
     <string name="volbtn_music_controls_summary">Controlla la riproduzione musicale con i pulsanti del volume</string>
+    <string name="volbtn_music_controls_son_title">Comandi musicali con schermo acceso</string>
+    <string name="volbtn_music_controls_son_summary">Tieni premuti a lungo i pulsanti del volume per saltare le tracce anche quando lo schermo è acceso</string>
     <string name="plusKey_button_category_title">Tasto Plus</string>
     <string name="plusKey_button_category_title_screenoff">Tasto Plus - Schermo Spento</string>
     <string name="plusKey_single_press_button_title">Pressione Singola</string>
@@ -834,6 +849,8 @@
     <string name="lockscreen_hide_power_menu_summary">Nascondi il menù di spegnimento nella schermata di blocco sicura</string>
     <string name="lockscreen_remove_sos_title">Nascondi pulsante SOS</string>
     <string name="lockscreen_remove_sos_summary">Nascondi il pulsante SOS inferiore nella schermata di blocco</string>
+    <string name="lockscreen_keep_seen_notifications_title">Mantieni le notifiche visualizzate</string>
+    <string name="lockscreen_keep_seen_notifications_summary">Continua a mostrare le notifiche sulla schermata di blocco dopo aver sbloccato e bloccato nuovamente il telefono</string>
     <string name="lockscreen_fingerprint">Icona Impronta digitale</string>
     <string name="lockscreen_fp_remove_icon">Rimuovi Icona Impronta Digitale</string>
     <string name="lockscreen_fp_custom_icon">Icona Impronta Digitale Personalizzata</string>
@@ -889,6 +906,7 @@
     <string name="depth_effect_alert_body">Usa uno sfondo adatto alla schermata di blocco in cui gli elementi di primo piano non ostacolano l\'intero orologio sulla schermata di blocco, garantendo sia il fascino visivo che la chiarezza funzionale sulla schermata di blocco.\nDopo l\'abilitazione, imposta uno sfondo della schermata di blocco, il modello AI proverà automaticamente ad estrarre l\'oggetto dallo sfondo.</string>
     <string name="depth_effect_ok_btn">Ok</string>
     <!-- Lockscreen Clock Strings -->
+    <string name="lockscreen_clock_design">Progetta l\'orologio della schermata di blocco</string>
     <string name="lockscreen_clock">Orologio schermata di blocco</string>
     <string name="lockscreen_clock_switch">Personalizza Orologio schermata di blocco</string>
     <string name="lockscreen_clock_custom">Stile Orologio</string>
@@ -922,6 +940,10 @@
     <string name="lockscreen_stock_clock_red_one_color">Colore per 1 in Orologio</string>
     <string name="welcome_back">Bentornato</string>
     <string name="default_user_name">Utente</string>
+    <!-- Fuzzy clock -->
+    <string name="fuzzy_half_past" comment="%1$s = hour in words">mezza %1$s</string>
+    <string name="fuzzy_lead_half_past">mezza</string>
+    <string name="fuzzy_lead_past" comment="%1$s = minutes in words">%1$s passato</string>
     <!-- Lockscreen 9 Strings -->
     <string name="lockscreen_9_time_title">Il tempo è</string>
     <string name="lockscreen_9_calendar">Calendario</string>
@@ -1393,6 +1415,8 @@
     <string name="lockscreen_widgets_style1">Material Arrotondato</string>
     <string name="lockscreen_widgets_style2">Material Quadrato</string>
     <string name="lockscreen_widgets_style3">Trasparente</string>
+    <string name="lockscreen_widgets_style4">Vetro liquido</string>
+    <string name="lockscreen_device_widget_liquid_glass_title">Sfondo Vetro Liquido</string>
     <!-- LS Widgets Actions -->
     <string name="camera">Fotocamera</string>
     <string name="clock_timer">Orologio/Timer</string>
@@ -1413,6 +1437,8 @@
     <string name="widget_string">Widget %s</string>
     <string name="battery_widget">Batteria</string>
     <string name="calendar_widget">Calendario</string>
+    <string name="calendar_permission_required">Autorizzazione calendario richiesta</string>
+    <string name="calendar_no_events">Nessun evento in programma</string>
     <string name="remove_widget">Rimuovi</string>
     <string name="remove_one_widget">Si prega di rimuovere un widget</string>
     <string name="progress_type">Tipo progresso</string>
@@ -1422,6 +1448,41 @@
     <!-- Weather Widget -->
     <string name="weather_widget_temperature">Temperatura attuale</string>
     <string name="weather_widget_humidity">Umidità</string>
+    <string name="weather_widget_wind">Vento</string>
+    <string name="weather_feels_like">T° percepita</string>
+    <string name="weather_uv_index">Indice UV</string>
+    <string name="weather_pressure">Pressione</string>
+    <string name="weather_rain_chance">Possibilità di pioggia</string>
+    <string name="weather_sunrise">Alba</string>
+    <string name="weather_sunset">Tramonto</string>
+    <string name="weather_daylight"></string>
+    <string name="weather_wind_direction">Direzione del vento</string>
+    <string name="weather_forecast_widget">Previsione</string>
+    <string name="weather_forecast_hourly">Ogni ora</string>
+    <string name="weather_forecast_daily">Quotidiano</string>
+    <string name="weather_forecast_type">Tipo di previsione</string>
+    <string name="memory_widget">RAM</string>
+    <string name="steps_widget">Passi</string>
+    <string name="steps_goal">Obiettivo giornaliero</string>
+    <string name="steps_permission_required">Richiesta autorizzazione per attività fisica</string>
+    <string name="alarm_widget">Prossimo allarme</string>
+    <string name="storage_widget">Memoria</string>
+    <string name="screen_time_widget">Schermo attivo</string>
+    <string name="screen_time_goal">Obiettivo giornaliero</string>
+    <string name="data_usage_widget">Dati mobili</string>
+    <string name="data_usage_today">Oggi</string>
+    <string name="data_usage_month">Questo mese</string>
+    <string name="data_usage_period">Periodo</string>
+    <string name="data_usage_limit">Limite</string>
+    <string name="network_widget">Rete</string>
+    <string name="network_source">Fonte</string>
+    <string name="network_wifi">Wi-Fi</string>
+    <string name="network_mobile">Mobile</string>
+    <string name="network_disconnected">Disconnesso</string>
+    <string name="dnd_widget">Non disturbare</string>
+    <string name="dnd_on">Attivo</string>
+    <string name="dnd_off">Spento</string>
+    <!-- Clock face data -->
     <!-- Lockscreen Now Bar -->
     <string name="lockscreen_now_bar_title">Now bar</string>
     <string name="lockscreen_now_bar_enabled_title">Abilita now bar</string>
@@ -1580,4 +1641,6 @@
     <string name="no_icon_pack_installed">Nessun pacchetto icone installato</string>
     <string name="icon_pack_disclaimer_title">Dichiarazione di non responsabilità</string>
     <string name="icon_pack_disclaimer_desc">I pacchetti di icone non sono sviluppati o distribuiti da OxygenCustomizer. Pertanto, il team di OxygenCustomizer non è in grado di fornire supporto per i pacchetti di icone. Il supporto relativo alla gestione dei pacchetti di icone da parte di OxygenCustomizer sarà fornito solo agli sviluppatori dei rispettivi pacchetti.\n\nPer istruzioni su come compilare un pacchetto di icone, fare riferimento alla guida qui: %s</string>
+    <!-- Notification style packs -->
+    <!-- Clock designer -->
 </resources>
