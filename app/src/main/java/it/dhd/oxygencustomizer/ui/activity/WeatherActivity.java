@@ -223,6 +223,12 @@ public class WeatherActivity extends AppCompatActivity implements OmniJawsClient
             return;
         }
         mWeatherClient.queryWeather();
+        if (mWeatherClient.getWeatherInfo() == null) {
+            binding.hourlyForecastCard.setVisibility(View.GONE);
+            binding.dailyForecastCard.setVisibility(View.GONE);
+            updateViews();
+            return;
+        }
         if (mWeatherClient.getWeatherInfo().hourlyForecasts.size() >= 2) {
             mForecastHourAdapter.updateList(mWeatherClient.getWeatherInfo().hourlyForecasts);
             binding.hourlyForecastCard.setVisibility(View.VISIBLE);
