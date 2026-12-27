@@ -10,6 +10,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
@@ -99,11 +100,7 @@ public class WeatherActivity extends AppCompatActivity implements OmniJawsClient
     }
 
     private void updateViews() {
-
-        if (mWeatherClient.getWeatherInfo() == null) {
-            binding.currentLocation.setText("Weather disabled");
-            return;
-        }
+        setContentVisible(true);
 
         // Title
         binding.currentLocation.setText(mWeatherClient.getWeatherInfo().city);
@@ -214,15 +211,26 @@ public class WeatherActivity extends AppCompatActivity implements OmniJawsClient
     @Override
     public void weatherError(int errorReason) {
         if (DEBUG) Log.d(TAG, "weatherError " + errorReason);
+        stopProgress();
+        int message = getErrorMessage(errorReason);
+        if (mWeatherClient.getWeatherInfo() == null) {
+            showEmptyState(message);
+        } else {
+            Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void queryAndUpdateWeather() {
         stopProgress();
         if (!mWeatherClient.isOmniJawsEnabled()) {
-            setDisabled();
+            showEmptyState(R.string.omnijaws_service_disabled);
             return;
         }
         mWeatherClient.queryWeather();
+        if (mWeatherClient.getWeatherInfo() == null) {
+            showEmptyState(R.string.omnijaws_service_unkown);
+            return;
+        }
         if (mWeatherClient.getWeatherInfo().hourlyForecasts.size() >= 2) {
             mForecastHourAdapter.updateList(mWeatherClient.getWeatherInfo().hourlyForecasts);
             binding.hourlyForecastCard.setVisibility(View.VISIBLE);
@@ -239,8 +247,31 @@ public class WeatherActivity extends AppCompatActivity implements OmniJawsClient
         updateViews();
     }
 
-    private void setDisabled() {
-        binding.currentTemperature.setText(R.string.omnijaws_service_disabled);
+    private void showEmptyState(int message) {
+        binding.currentLocation.setText(message);
+        setContentVisible(false);
+        binding.detailsCard.setVisibility(View.GONE);
+        binding.hourlyForecastCard.setVisibility(View.GONE);
+        binding.dailyForecastCard.setVisibility(View.GONE);
+    }
+
+    private void setContentVisible(boolean visible) {
+        int visibility = visible ? View.VISIBLE : View.GONE;
+        binding.currentTemperatureLayout.setVisibility(visibility);
+        binding.currentConditionLayout.setVisibility(visibility);
+        binding.windHumidityInfo.setVisibility(visibility);
+        binding.currentProvider.setVisibility(visibility);
+        binding.lastUpdate.setVisibility(visibility);
+    }
+
+    private int getErrorMessage(int errorReason) {
+        return switch (errorReason) {
+            case OmniJawsClient.EXTRA_ERROR_DISABLED -> R.string.omnijaws_service_disabled;
+            case OmniJawsClient.EXTRA_ERROR_LOCATION -> R.string.omnijaws_service_error_location;
+            case OmniJawsClient.EXTRA_ERROR_NETWORK -> R.string.omnijaws_service_error_network;
+            case OmniJawsClient.EXTRA_ERROR_NO_PERMISSIONS -> R.string.omnijaws_service_error_permissions;
+            default -> R.string.omnijaws_service_error_long;
+        };
     }
 
     private void forceRefresh() {
