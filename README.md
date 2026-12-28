@@ -45,14 +45,21 @@ Furthermore, the open-source nature of Oxygen Customizer encourages community co
 
 # 🧩 Compatibility
 
-Oxygen Customizer is compatible with OxygenOS/ColorOS/RUI 16, 15, 14 and 13.
+Oxygen Customizer is compatible with OxygenOS/ColorOS/RUI 16, 15, 14 and 13, and with ColorOS 17.
+
+| Variant | Supported versions |
+|---------|--------------------|
+| Stable  | OOS13 and OOS14    |
+| Beta    | OOS15 to COS17     |
+| Nightly | Same as beta, with the latest fixes |
 
 > [!WARNING]
-> If you are using OOS15 based rom, please use at least beta versions.
+> The current stable release works only up to OOS14. If you are using an OOS15, OOS16 or COS17 based
+> rom, use beta or nightly.
 
 # 🛠 Requirements
 
-- Oxygen OS 16, 15, 14 or 13 (check compatibility above)
+- Oxygen OS 16, 15, 14 or 13, or ColorOS 17 (check compatibility above)
 
 - [Magisk](https://github.com/topjohnwu/Magisk) (Recommended) or [KernelSU](https://github.com/tiann/KernelSU) or [APatch](https://github.com/bmax121/APatch)
 
@@ -85,26 +92,26 @@ If you choose to use ReLSPosed, it's recommended to use ReZygisk.
 OxygenOS 14: any LSPosed
 OxygenOS 15: LSPosed IT or LSPosed Irena 7280+ (Zygisk Next 534+) or ReLSPosed 7200+ (ReZygisk CI)
 OxygenOS 16: LSposed IT or LSPosed Irena 7280+ (Zygisk Next 534+) or ReLSPosed 7200+ (ReZygisk CI)
+ColorOS 17: LSPosed 2.2.0+
 
 # 📦 Release Variants
 
 This mod is released in three different variants:
 
 ### 🟢 **Stable**
-If you are running OOS14 or OOS13 based rom.
+For OOS13 and OOS14 based roms. It doesn't support OOS15 or later.
 <br>
 <a href="https://github.com/DHD2280/Oxygen-Customizer/releases"><img src="https://img.shields.io/github/v/release/DHD2280/Oxygen-Customizer?style=for-the-badge&label=STABLE" alt="Stable"></a>
     
 ### 🟡 **Beta**
 
-More updated with fixes and new features, if you are using OOS15 or OOS16 based rom - consider to
-use nightly variant.
+For OOS15, OOS16 and COS17 based roms, with new features and fixes.
 <br>
 <a href="https://github.com/DHD2280/Oxygen-Customizer/releases"><img src="https://img.shields.io/github/v/release/DHD2280/Oxygen-Customizer?style=for-the-badge&include_prereleases&label=BETA" alt="Beta"></a>
   
 ### 🌒 **Nightly**
-This variant is released on every push on this repo.
-It can include various fixes or new feature that will came in beta and stable.
+Built on every push to this repo, for the same versions as beta.
+It includes fixes and new features as they are made, before they land in the next beta.
 <br>
 <a href="https://github.com/DHD2280/Oxygen-Customizer/actions/workflows/build_debug.yml"><img src="https://img.shields.io/github/actions/workflow/status/DHD2280/Oxygen-Customizer/build_debug.yml?branch=beta&label=Nightliy&style=for-the-badge" alt="Nightly Build"></a>
 
@@ -213,7 +220,7 @@ We highly appreciate and welcome all forms of contributions, ranging from code, 
 <details>
   <summary>Is Android version "xx" supported?</summary>
 
-- Oxygen Customizer officially supports Android 14 and later versions. Compatibility with earlier Android versions is not provided, and there are no plans to introduce support for those versions.
+- Oxygen Customizer supports Android 13 to 17. Check [Release Variants](#-release-variants) for the right build. Compatibility with earlier Android versions is not provided, and there are no plans to introduce support for those versions.
 </details>
 
 <details>

@@ -18,7 +18,7 @@
 		<meta property="og:site_name" content="Oxygen Customizer" />
 		<meta property="og:locale" content="en_US" />
 		<meta property="og:title" content="Oxygen Customizer: open-source customizer for OxygenOS" />
-		<meta property="og:description" content="Move the clock, swap every statusbar icon, remap the Plus Key and rebuild Quick Settings. Free and open source, for rooted OxygenOS, ColorOS and realme UI 13 to 16." />
+		<meta property="og:description" content="Move the clock, swap every statusbar icon, remap the Plus Key and rebuild Quick Settings. Free and open source, for rooted OxygenOS, ColorOS and realme UI, from OxygenOS 13 to ColorOS 17." />
 		<meta property="og:url" content="https://dhd2280.github.io/Oxygen-Customizer/" />
 		<meta property="og:image" content="https://dhd2280.github.io/Oxygen-Customizer/assets/og.jpg" />
 		<meta property="og:image:type" content="image/jpeg" />
@@ -27,7 +27,7 @@
 		<meta property="og:image:alt" content="Oxygen Customizer screens: UI styles, icon packs, statusbar and Quick Settings" />
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:title" content="Oxygen Customizer: open-source customizer for OxygenOS" />
-		<meta name="twitter:description" content="Move the clock, swap every statusbar icon, remap the Plus Key and rebuild Quick Settings. Free and open source, for rooted OxygenOS, ColorOS and realme UI 13 to 16." />
+		<meta name="twitter:description" content="Move the clock, swap every statusbar icon, remap the Plus Key and rebuild Quick Settings. Free and open source, for rooted OxygenOS, ColorOS and realme UI, from OxygenOS 13 to ColorOS 17." />
 		<meta name="twitter:image" content="https://dhd2280.github.io/Oxygen-Customizer/assets/og.jpg" />
 		<meta name="twitter:image:alt" content="Oxygen Customizer screens: UI styles, icon packs, statusbar and Quick Settings" />
 
@@ -58,7 +58,7 @@
 						"url": "https://dhd2280.github.io/Oxygen-Customizer/",
 						"description": "Free and open-source Xposed module that customizes the statusbar, lockscreen, Always On Display, Quick Settings, hardware keys and OnePlus Launcher on rooted OxygenOS, ColorOS and realme UI.",
 						"applicationCategory": "UtilitiesApplication",
-						"operatingSystem": "Android 13 or later (OxygenOS, ColorOS, realme UI 13 to 16)",
+						"operatingSystem": "Android 13 to 17 (OxygenOS, ColorOS and realme UI, from OxygenOS 13 to ColorOS 17)",
 						"softwareRequirements": "Root access through Magisk, KernelSU or APatch, and LSPosed",
 						"featureList": [
 							"Statusbar clock position, color and background chip",
@@ -136,7 +136,7 @@
 								"name": "Which phones and ROMs does it support?",
 								"acceptedAnswer": {
 									"@type": "Answer",
-									"text": "It targets OxygenOS 13 to 16 and ROMs based on it. ColorOS and realme UI share most of the code and mostly work, but they are not guaranteed."
+									"text": "It targets OxygenOS 13 to 16, ColorOS 17 and ROMs based on them. The stable release covers OxygenOS 13 and 14, the beta covers OxygenOS 15 to ColorOS 17. Older ColorOS and realme UI share most of the code and mostly work, but they are not guaranteed."
 								}
 							},
 							{
@@ -562,19 +562,19 @@
 					<article class="build">
 						<h3>Stable</h3>
 						<p class="build-for">OxygenOS 13 and 14</p>
-						<p>Tested releases for older ROMs. Updates less often.</p>
+						<p>Tested releases for older ROMs. It does not support OxygenOS 15 or later.</p>
 						<a href="https://github.com/DHD2280/Oxygen-Customizer/releases/latest">Latest stable</a>
 					</article>
 					<article class="build is-pick">
 						<h3>Beta</h3>
-						<p class="build-for">OxygenOS 15 and 16</p>
-						<p>Newer features and fixes. The minimum for ROMs based on OxygenOS 15.</p>
+						<p class="build-for">OxygenOS 15 and 16, ColorOS 17</p>
+						<p>Newer features and fixes. The one to use on every ROM after OxygenOS 14.</p>
 						<a href="https://github.com/DHD2280/Oxygen-Customizer/releases">All releases</a>
 					</article>
 					<article class="build">
 						<h3>Nightly</h3>
 						<p class="build-for">Every push to the repo</p>
-						<p>What lands in the next beta, built automatically. Try it before reporting a bug.</p>
+						<p>Same ROMs as the beta, with each fix as soon as it is made. Try it before reporting a bug.</p>
 						<a href="https://github.com/DHD2280/Oxygen-Customizer/actions/workflows/build_debug.yml">Nightly builds</a>
 					</article>
 				</div>
@@ -623,6 +623,10 @@
 									<th scope="row">16</th>
 									<td>LSPosed IT, LSPosed Irena 7280+ with Zygisk Next 534+, or ReLSPosed 7200+ with ReZygisk CI</td>
 								</tr>
+								<tr>
+									<th scope="row">ColorOS 17</th>
+									<td>LSPosed 2.2.0+</td>
+								</tr>
 							</tbody>
 						</table>
 						<p class="note">
@@ -661,7 +665,7 @@ mountify_custom_umount = 2</code></pre>
 					</details>
 					<details>
 						<summary>Which phones and ROMs does it support?</summary>
-						<div class="faq-a"><p>It targets OxygenOS 13 to 16 and ROMs based on it. ColorOS and realme UI share most of the code and mostly work, but they are not guaranteed.</p></div>
+						<div class="faq-a"><p>It targets OxygenOS 13 to 16, ColorOS 17 and ROMs based on them. The stable release covers OxygenOS 13 and 14, the beta covers OxygenOS 15 to ColorOS 17. Older ColorOS and realme UI share most of the code and mostly work, but they are not guaranteed.</p></div>
 					</details>
 					<details>
 						<summary>My phone bootloops after installing. What now?</summary>
