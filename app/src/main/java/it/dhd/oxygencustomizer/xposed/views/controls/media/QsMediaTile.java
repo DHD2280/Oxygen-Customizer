@@ -22,7 +22,6 @@ import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.graphics.Rect;
-import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.TransitionDrawable;
@@ -40,7 +39,6 @@ import android.widget.TextView;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.drawable.RoundedBitmapDrawable;
 import androidx.core.graphics.drawable.RoundedBitmapDrawableFactory;
-import androidx.palette.graphics.Palette;
 
 import it.dhd.oxygencustomizer.BuildConfig;
 import it.dhd.oxygencustomizer.R;
@@ -48,7 +46,7 @@ import it.dhd.oxygencustomizer.xposed.hooks.systemui.MediaPlayerObserver;
 import it.dhd.oxygencustomizer.xposed.hooks.systemui.SettingsLibUtilsProvider;
 import it.dhd.oxygencustomizer.xposed.hooks.systemui.ThemeEnabler;
 import it.dhd.oxygencustomizer.xposed.utils.ActivityLauncherUtils;
-import it.dhd.oxygencustomizer.xposed.utils.DrawableConverter;
+import it.dhd.oxygencustomizer.xposed.utils.AlbumArtLoader;
 import it.dhd.oxygencustomizer.xposed.utils.SystemUtils;
 import it.dhd.oxygencustomizer.xposed.utils.ViewHelper;
 import it.dhd.oxygencustomizer.xposed.utils.WidgetUtils;
@@ -97,6 +95,8 @@ public class QsMediaTile extends LinearLayout implements QsMediaTileI {
     private boolean showMediaArtMediaQs = false;
     private int mMediaQsArtFilter = 0, mMediaQsTintColor = Color.WHITE, mMediaQsTintAmount = 20;
     private float mMediaQsArtBlurAmount = 7.5f;
+    private final AlbumArtLoader<AlbumArtLoader.MediaArt> mArtLoader = new AlbumArtLoader<>();
+    private boolean mArtApplied = false;
     private Bitmap mArt = null;
     private int mColorOnAlbum = Color.WHITE;
 
@@ -411,41 +411,47 @@ public class QsMediaTile extends LinearLayout implements QsMediaTileI {
             hideMediaQsBackground();
             return;
         }
-        Bitmap oldArt = mArt;
-        Bitmap tempArt = getArt();
-        if (tempArt == null) {
+        Bitmap source = getArt();
+        if (source == null) {
             hideMediaQsBackground();
             return;
         }
-        mArt = getFilteredArt(tempArt);
+        applyArtColors();
+        AlbumArtLoader.Filter filter = new AlbumArtLoader.Filter(mMediaQsArtFilter, mMediaQsArtBlurAmount, getPrimaryColor(mContext), mMediaQsTintColor, mMediaQsTintAmount);
+        mArtLoader.load(source, filter, () -> {
+            Bitmap art = filter.apply(mContext, source);
+            return new AlbumArtLoader.MediaArt(art, AlbumArtLoader.getContrastColor(art));
+        }, this::showArt);
+    }
+
+    private void showArt(AlbumArtLoader.MediaArt mediaArt) {
+        Drawable[] layers = new Drawable[]{roundedArt(mArt), roundedArt(mediaArt.bitmap())};
+        mArt = mediaArt.bitmap();
+        mColorOnAlbum = mediaArt.color();
+        mArtApplied = true;
+        TransitionDrawable transitionDrawable = new TransitionDrawable(layers);
+        setBackground(transitionDrawable);
+        transitionDrawable.startTransition(250);
+        applyArtColors();
+    }
+
+    private void applyArtColors() {
+        post(() -> {
+            if (mArtApplied) setupOtherViews(mColorOnAlbum);
+        });
+    }
+
+    private Drawable roundedArt(Bitmap art) {
         float radius = 0f;
         if (Build.VERSION.SDK_INT >= 35) {
             radius = getMediaPanelRadius(mContext);
-        } else if (mOplusQsMediaDefaultBackground != null && mOplusQsMediaDefaultBackground instanceof GradientDrawable gradientDrawable) {
+        } else if (mOplusQsMediaDefaultBackground instanceof GradientDrawable gradientDrawable) {
             radius = gradientDrawable.getCornerRadius();
         }
-        RoundedBitmapDrawable artRounded = RoundedBitmapDrawableFactory.create(mContext.getResources(), mArt);
-        artRounded.setCornerRadius(radius);
-        artRounded.setAntiAlias(true);
-        RoundedBitmapDrawable oldArtRounded = RoundedBitmapDrawableFactory.create(mContext.getResources(), oldArt);
-        oldArtRounded.setCornerRadius(radius);
-        oldArtRounded.setAntiAlias(true);
-        Palette.Builder builder = new Palette.Builder(mArt);
-        builder.generate(palette -> {
-            int dominantColor = palette.getDominantColor(Color.WHITE);
-            mColorOnAlbum =
-                    isColorDark(dominantColor) ?
-                            DrawableConverter.findContrastColorAgainstDark(Color.WHITE, dominantColor, true, 2) :
-                            DrawableConverter.findContrastColor(Color.BLACK, dominantColor, true, 2);
-            post(() -> setupOtherViews(mColorOnAlbum));
-        });
-
-        post(() -> {
-            Drawable[] layers = new Drawable[]{oldArtRounded, artRounded};
-            TransitionDrawable transitionDrawable = new TransitionDrawable(layers);
-            setBackground(transitionDrawable);
-            transitionDrawable.startTransition(250);
-        });
+        RoundedBitmapDrawable drawable = RoundedBitmapDrawableFactory.create(mContext.getResources(), art);
+        drawable.setCornerRadius(radius);
+        drawable.setAntiAlias(true);
+        return drawable;
     }
 
     private void setupOtherViews(int color) {
@@ -458,29 +464,9 @@ public class QsMediaTile extends LinearLayout implements QsMediaTileI {
         mNext.setImageTintList(ColorStateList.valueOf(color));
     }
 
-    private Bitmap getFilteredArt(Bitmap art) {
-        if (art == null) {
-            return null;
-        }
-        Bitmap finalArt;
-        switch (mMediaQsArtFilter) {
-            case 1 -> finalArt = DrawableConverter.toGrayscale(art);
-            case 2 ->
-                    finalArt = DrawableConverter.getColoredBitmap(new BitmapDrawable(mContext.getResources(), art),
-                            getPrimaryColor(mContext));
-            case 3 ->
-                    finalArt = DrawableConverter.getBlurredImage(mContext, art, mMediaQsArtBlurAmount);
-            case 4 ->
-                    finalArt = DrawableConverter.getGrayscaleBlurredImage(mContext, art, mMediaQsArtBlurAmount);
-            case 5 ->
-                    finalArt = DrawableConverter.getColoredBitmap(new BitmapDrawable(mContext.getResources(), art),
-                            mMediaQsTintColor, mMediaQsTintAmount);
-            default -> finalArt = art;
-        }
-        return finalArt;
-    }
-
     private void hideMediaQsBackground() {
+        mArtLoader.cancel();
+        mArtApplied = false;
         if (Build.VERSION.SDK_INT >= 35) {
             setBackground(null);
             return;
@@ -494,11 +480,6 @@ public class QsMediaTile extends LinearLayout implements QsMediaTileI {
             mOplusQsMediaDefaultBackground.invalidateSelf();
             setBackground(mOplusQsMediaDefaultBackground);
         }
-    }
-
-    private boolean isColorDark(int color) {
-        double darkness = 1 - (0.299 * Color.red(color) + 0.587 * Color.green(color) + 0.114 * Color.blue(color)) / 255;
-        return darkness >= 0.5;
     }
 
     /**

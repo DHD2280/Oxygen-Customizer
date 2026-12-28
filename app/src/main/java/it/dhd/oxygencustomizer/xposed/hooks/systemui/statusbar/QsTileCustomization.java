@@ -111,7 +111,6 @@ import android.widget.TextView;
 
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.content.res.ResourcesCompat;
-import androidx.palette.graphics.Palette;
 import androidx.viewpager.widget.ViewPager;
 
 import com.oplus.posteffect.BlurDrawable;
@@ -146,6 +145,7 @@ import io.github.neonorbit.dexplore.result.ClassData;
 import it.dhd.oxygencustomizer.utils.Constants;
 import it.dhd.oxygencustomizer.xposed.XposedMods;
 import it.dhd.oxygencustomizer.xposed.hooks.systemui.MediaPlayerObserver;
+import it.dhd.oxygencustomizer.xposed.utils.AlbumArtLoader;
 import it.dhd.oxygencustomizer.xposed.utils.DrawableConverter;
 import it.dhd.oxygencustomizer.xposed.utils.SystemUtils;
 import it.dhd.oxygencustomizer.xposed.utils.systemui.QsHighlightTileViewBackgroundProxyImplOC;
@@ -262,6 +262,7 @@ public class QsTileCustomization extends XposedMods {
     private boolean mMediaArtApplied = false;
     private int mMediaQsArtFilter = 0, mMediaQsTintColor = Color.WHITE, mMediaQsTintAmount = 20;
     private float mMediaQsArtBlurAmount = 7.5f;
+    private final AlbumArtLoader<AlbumArtLoader.MediaArt> mArtLoader = new AlbumArtLoader<>();
     private Bitmap mArt = null;
     private int mColorOnAlbum = Color.WHITE;
     private boolean canShow = false;
@@ -1142,6 +1143,7 @@ public class QsTileCustomization extends XposedMods {
                 .after("onFinishInflate")
                 .run(param -> {
                     mOplusQsMediaView = (View) param.thisObject;
+                    mArtLoader.cancel();
                     if (mQsWidgetsEnabled) return;
                     mOplusQsMediaDefaultBackground = mOplusQsMediaView.getBackground();
                     if (mOplusQsMediaDefaultBackground != null) {
@@ -1215,54 +1217,52 @@ public class QsTileCustomization extends XposedMods {
         if (!showMediaArtMediaQs || mOplusQsMediaView == null) return;
         if (mQsWidgetsEnabled) return;
         if (mCoverImg != null) mCoverImg.setVisibility(View.GONE);
-        Bitmap oldArt = mArt;
-        Bitmap tempArt = getArt();
-        if (tempArt == null || !canShow) {
+        Bitmap source = getArt();
+        if (source == null || !canShow) {
             hideMediaQsBackground();
             return;
         }
-        mMediaBackground.setVisibility(View.VISIBLE);
-        mMediaArtApplied = true;
-        mArt = getFilteredArt(tempArt);
-        float radius = 0f;
-        try {
-            GradientDrawable defBg = (GradientDrawable) mOplusQsMediaDefaultBackground;
-            radius = customMediaTileRadius ?
-                    dp2px(mContext, mediaTileRadius) : defBg.getCornerRadius();
-        } catch (Throwable t) {
-            log("Oxygen Customizer - QsTileCustomization error: " + t.getMessage());
-        }
-        if (Build.VERSION.SDK_INT >= 35) {
-            radius = customMediaTileRadius ?
-                    dp2px(mContext, mediaTileRadius) :
-                    getMediaPanelRadius(mContext);
-        }
-        Bitmap artRounded = DrawableConverter.getRoundedCornerBitmap(mArt, radius);
-        Bitmap oldArtRounded = DrawableConverter.getRoundedCornerBitmap(oldArt, radius);
-        Palette.Builder builder = new Palette.Builder(artRounded);
-        builder.generate(palette -> {
-            int dominantColor = palette != null ? palette.getDominantColor(Color.WHITE) : Color.WHITE;
-            mColorOnAlbum =
-                    isColorDark(dominantColor) ?
-                            DrawableConverter.findContrastColorAgainstDark(Color.WHITE, dominantColor, true, 2) :
-                            DrawableConverter.findContrastColor(Color.BLACK, dominantColor, true, 2);
-            mOplusQsMediaView.post(() -> setupOtherViews(mOplusQsMediaView, mColorOnAlbum));
-        });
+        applyMediaArtColors();
+        float radius = getMediaArtRadius();
+        AlbumArtLoader.Filter filter = new AlbumArtLoader.Filter(mMediaQsArtFilter, mMediaQsArtBlurAmount, getPrimaryColor(mContext), mMediaQsTintColor, mMediaQsTintAmount);
+        mArtLoader.load(source, List.of(filter, radius), () -> {
+            Bitmap art = DrawableConverter.getRoundedCornerBitmap(filter.apply(mContext, source), radius);
+            return new AlbumArtLoader.MediaArt(art, AlbumArtLoader.getContrastColor(art));
+        }, this::showMediaArt);
+    }
 
-        Drawable[] layers = new Drawable[]{new BitmapDrawable(mContext.getResources(), oldArtRounded), new BitmapDrawable(mContext.getResources(), artRounded)};
+    private float getMediaArtRadius() {
+        if (customMediaTileRadius) return dp2px(mContext, mediaTileRadius);
+        if (Build.VERSION.SDK_INT >= 35) return getMediaPanelRadius(mContext);
+        return mOplusQsMediaDefaultBackground instanceof GradientDrawable gradient ? gradient.getCornerRadius() : 0f;
+    }
+
+    private void showMediaArt(AlbumArtLoader.MediaArt mediaArt) {
+        Drawable[] layers = new Drawable[]{
+                new BitmapDrawable(mContext.getResources(), mArt),
+                new BitmapDrawable(mContext.getResources(), mediaArt.bitmap())};
+        mArt = mediaArt.bitmap();
+        mColorOnAlbum = mediaArt.color();
+        mMediaArtApplied = true;
         TransitionDrawable transitionDrawable = new TransitionDrawable(layers);
         if (Build.VERSION.SDK_INT >= 35) {
+            mMediaBackground.setVisibility(View.VISIBLE);
             mMediaBackground.setBackground(transitionDrawable);
-            transitionDrawable.startTransition(250);
         } else {
-            mOplusQsMediaView.post(() -> {
-                mOplusQsMediaView.setBackground(transitionDrawable);
-                transitionDrawable.startTransition(250);
-            });
+            mOplusQsMediaView.setBackground(transitionDrawable);
         }
+        transitionDrawable.startTransition(250);
+        applyMediaArtColors();
+    }
+
+    private void applyMediaArtColors() {
+        mOplusQsMediaView.post(() -> {
+            if (mMediaArtApplied) setupOtherViews(mOplusQsMediaView, mColorOnAlbum);
+        });
     }
 
     private void hideMediaQsBackground() {
+        mArtLoader.cancel();
         if (mOplusQsMediaView == null) return;
         if (mQsWidgetsEnabled) return;
         if (!showMediaArtMediaQs && !mMediaArtApplied) return;
@@ -1274,25 +1274,6 @@ public class QsTileCustomization extends XposedMods {
         }
         int defaultColor = (SystemUtils.isDarkMode() || Build.VERSION.SDK_INT >= 37) ? Color.WHITE : Color.BLACK;
         setupOtherViews(mOplusQsMediaView, defaultColor);
-    }
-
-    private Bitmap getFilteredArt(Bitmap art) {
-        Bitmap finalArt;
-        switch (mMediaQsArtFilter) {
-            case 1 -> finalArt = DrawableConverter.toGrayscale(art);
-            case 2 ->
-                    finalArt = DrawableConverter.getColoredBitmap(new BitmapDrawable(mContext.getResources(), art),
-                            getPrimaryColor(mContext));
-            case 3 ->
-                    finalArt = DrawableConverter.getBlurredImage(mContext, art, mMediaQsArtBlurAmount);
-            case 4 ->
-                    finalArt = DrawableConverter.getGrayscaleBlurredImage(mContext, art, mMediaQsArtBlurAmount);
-            case 5 ->
-                    finalArt = DrawableConverter.getColoredBitmap(new BitmapDrawable(mContext.getResources(), art),
-                            mMediaQsTintColor, mMediaQsTintAmount);
-            default -> finalArt = art;
-        }
-        return finalArt;
     }
 
     private void hookSliders() {
@@ -1486,11 +1467,6 @@ public class QsTileCustomization extends XposedMods {
                 }
             }
         }
-    }
-
-    private boolean isColorDark(int color) {
-        double darkness = 1 - (0.299 * Color.red(color) + 0.587 * Color.green(color) + 0.114 * Color.blue(color)) / 255;
-        return darkness >= 0.5;
     }
 
     private ViewPager.PageTransformer getCustomTransitions() {

@@ -26,7 +26,7 @@ import io.github.libxposed.api.XposedModuleInterface;
 import it.dhd.oxygencustomizer.xposed.XposedMods;
 import it.dhd.oxygencustomizer.xposed.hooks.systemui.AudioDataProvider;
 import it.dhd.oxygencustomizer.xposed.hooks.systemui.ControllersProvider;
-import it.dhd.oxygencustomizer.xposed.utils.DrawableConverter;
+import it.dhd.oxygencustomizer.xposed.utils.AlbumArtLoader;
 import it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectedClass;
 
 public class AlbumArtLockscreen extends XposedMods {
@@ -36,6 +36,7 @@ public class AlbumArtLockscreen extends XposedMods {
     private static final String listenPackage = SYSTEM_UI;
     public static boolean showAlbumArt = true;
     public static boolean canShowArt = false;
+    private final AlbumArtLoader<Bitmap> mArtLoader = new AlbumArtLoader<>();
     private Bitmap mArt;
     private int albumArtFilter = 0;
     private float albumArtBlurAmount = 7.5f;
@@ -184,35 +185,29 @@ public class AlbumArtLockscreen extends XposedMods {
         canShowArt = (getMediaMetadata() != null &&
                 (state == PlaybackState.STATE_PLAYING ||
                         state == PlaybackState.STATE_BUFFERING) && getArt() != null);
-        if (showAlbumArt && canShowArt) {
-            Bitmap oldArt = mArt;
-            mArt = getArtFilter(getArt());
-            Drawable[] layers = new Drawable[]{
-                    new BitmapDrawable(mContext.getResources(), oldArt),
-                    new BitmapDrawable(mContext.getResources(), mArt)};
-            TransitionDrawable transitionDrawable = new TransitionDrawable(layers);
-            albumArtView.setImageDrawable(transitionDrawable);
-            transitionDrawable.startTransition(250);
+        if (albumArtView == null) return;
+        if (canShowArt) {
+            loadArt(getArt());
         } else {
+            mArtLoader.cancel();
             albumArtView.setImageBitmap(null);
         }
         updateAlbumArt();
     }
 
-    private Bitmap getArtFilter(Bitmap art) {
-        Bitmap finalArt;
-        switch (albumArtFilter) {
-            case 1 -> finalArt = DrawableConverter.toGrayscale(art);
-            case 2 ->
-                    finalArt = DrawableConverter.getColoredBitmap(new BitmapDrawable(mContext.getResources(), art),
-                            getPrimaryColor(mContext));
-            case 3 ->
-                    finalArt = DrawableConverter.getBlurredImage(mContext, art, albumArtBlurAmount);
-            case 4 ->
-                    finalArt = DrawableConverter.getGrayscaleBlurredImage(mContext, art, albumArtBlurAmount);
-            default -> finalArt = art;
-        }
-        return finalArt;
+    private void loadArt(Bitmap source) {
+        AlbumArtLoader.Filter filter = new AlbumArtLoader.Filter(albumArtFilter, albumArtBlurAmount, getPrimaryColor(mContext), 0, 0);
+        mArtLoader.load(source, filter, () -> filter.apply(mContext, source), this::showArt);
+    }
+
+    private void showArt(Bitmap art) {
+        Drawable[] layers = new Drawable[]{
+                new BitmapDrawable(mContext.getResources(), mArt),
+                new BitmapDrawable(mContext.getResources(), art)};
+        mArt = art;
+        TransitionDrawable transitionDrawable = new TransitionDrawable(layers);
+        albumArtView.setImageDrawable(transitionDrawable);
+        transitionDrawable.startTransition(250);
     }
 
     @Override

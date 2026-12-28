@@ -318,15 +318,19 @@ public class AudioDataProvider extends XposedMods {
                 art = artIcon != null ? DrawableConverter.drawableToBitmap(artIcon.loadDrawable(mContext)) : null;
             }
         }
-        instance.mArt = art;
+        instance.mArt = isKnownArt(art) ? mColorsArt : art;
         updateMediaColors();
+    }
+
+    private boolean isKnownArt(Bitmap art) {
+        if (art == null || mColorsArt == null) return false;
+        if (art == mColorsArt) return true;
+        return !art.isRecycled() && !mColorsArt.isRecycled() && art.sameAs(mColorsArt);
     }
 
     public void updateMediaColors() {
         Bitmap art = instance.mArt;
         if (art != null && art == mColorsArt) return;
-        if (art != null && mColorsArt != null && !art.isRecycled() && !mColorsArt.isRecycled() && art.sameAs(mColorsArt))
-            return;
         mColorsArt = art;
         WallpaperColors wallpaperColors = (art != null) ? WallpaperColors.fromBitmap(art) : null;
         if (wallpaperColors == null || wallpaperColors.equals(mWallpaperColors)) return;
