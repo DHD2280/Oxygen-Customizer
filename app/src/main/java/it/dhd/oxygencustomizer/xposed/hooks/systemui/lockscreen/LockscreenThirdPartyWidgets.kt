@@ -47,10 +47,13 @@ import it.dhd.oxygencustomizer.utils.Constants.Packages.WALLPAPERS
 import it.dhd.oxygencustomizer.utils.Constants.Preferences.Lockscreen.LOCKSCREEN_THIRD_PARTY_WIDGETS
 import it.dhd.oxygencustomizer.xposed.XPrefs.Xprefs
 import it.dhd.oxygencustomizer.xposed.XposedMods
+import it.dhd.oxygencustomizer.xposed.utils.toolkit.DexIndex
 import it.dhd.oxygencustomizer.xposed.utils.toolkit.ReflectedClass
 import java.io.File
 import java.io.FileOutputStream
 import java.lang.reflect.Constructor
+import java.lang.reflect.Method
+import java.lang.reflect.Modifier
 import java.lang.reflect.Proxy
 import java.util.Collections
 import java.util.WeakHashMap
@@ -67,6 +70,13 @@ class LockscreenThirdPartyWidgets(context: Context) : XposedMods(context) {
 
     companion object {
         private const val KSW_APK_MARKER = "KeyguardStyleWidget"
+        private const val KSW_PACKAGE = "com.oplus.keyguard.style.widgets"
+        private const val INSTANT_CARD_CONTROLLER = "$KSW_PACKAGE.container.controller.InstantCardController"
+        private const val INSTANT_CARD_VIEW = "$KSW_PACKAGE.container.view.InstantCardView"
+        private const val CARD_CENTER_CONTAINER = "$KSW_PACKAGE.cardcenter.view.CardCenterCardContainer"
+        private const val CARD_CONFIG_INFO = "pantanal.app.bean.CardConfigInfo"
+        private const val CARD_CONFIGS_DATA = "pantanal.app.bean.CardConfigsData"
+        private const val CARD_CONFIG_CALLBACK = "pantanal.app.bean.CardConfigCallback"
         private const val APPWIDGET_SCHEME = "appwidget://"
         private const val HOST_ID = 0x4F435731 // "OCW1"
         private const val ACTION_CONFIGURE_WIDGET = "it.dhd.oxygencustomizer.ACTION_CONFIGURE_LS_WIDGET"
@@ -110,6 +120,7 @@ class LockscreenThirdPartyWidgets(context: Context) : XposedMods(context) {
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val hookedClassLoaders = Collections.synchronizedSet(Collections.newSetFromMap(WeakHashMap<ClassLoader, Boolean>()))
+    private val pendingPlugins = Collections.synchronizedMap(WeakHashMap<ClassLoader, String>())
     private val managedHostViews = Collections.synchronizedSet(Collections.newSetFromMap(WeakHashMap<AppWidgetHostView, Boolean>()))
     private var suppressDoubleClickSleep = false
     private val slotKeyToWidgetId = ConcurrentHashMap<String, Int>()
@@ -123,6 +134,10 @@ class LockscreenThirdPartyWidgets(context: Context) : XposedMods(context) {
 
     override fun onPreferenceUpdated(vararg Key: String?) {
         enabled = Xprefs.getBoolean(LOCKSCREEN_THIRD_PARTY_WIDGETS, false)
+        if (enabled) {
+            val pending = synchronized(pendingPlugins) { pendingPlugins.toMap().also { pendingPlugins.clear() } }
+            pending.forEach { (cl, dexPath) -> hookKeyguardStyleWidgetPlugin(cl, dexPath) }
+        }
     }
 
     override fun listensTo(packageName: String?): Boolean =
@@ -229,8 +244,10 @@ class LockscreenThirdPartyWidgets(context: Context) : XposedMods(context) {
                     val res = chain.proceed()
                     val dexPath = chain.args.firstOrNull() as? String
                     val cl = chain.thisObject as? ClassLoader
-                    if (cl != null && dexPath != null && dexPath.contains(KSW_APK_MARKER)) {
-                        hookKeyguardStyleWidgetPlugin(cl)
+                    if (cl != null && dexPath != null &&
+                        (dexPath.contains(KSW_APK_MARKER) || dexPath.contains(KSW_PACKAGE))
+                    ) {
+                        hookKeyguardStyleWidgetPlugin(cl, dexPath)
                     }
                     res
                 }
@@ -238,13 +255,115 @@ class LockscreenThirdPartyWidgets(context: Context) : XposedMods(context) {
         }
     }
 
-    private fun hookKeyguardStyleWidgetPlugin(cl: ClassLoader) {
-        if (!hookedClassLoaders.add(cl)) return
-        hookCatalogCallback(cl)
-        hookLoadSingleView(cl)
-        if (currentPackage == WALLPAPERS) {
-            hookPickerCardClick(cl)
+    private fun hookKeyguardStyleWidgetPlugin(cl: ClassLoader, dexPath: String) {
+        if (!enabled) {
+            pendingPlugins[cl] = dexPath
+            return
         }
+        if (!hookedClassLoaders.add(cl)) return
+        if (runCatching { Class.forName(INSTANT_CARD_CONTROLLER, false, cl) }.isSuccess) {
+            hookCatalogCallback(cl)
+            hookLoadSingleView(cl)
+            if (currentPackage == WALLPAPERS) hookPickerCardClick(cl)
+        } else {
+            runCatching { hookObfuscatedPlugin(cl, DexIndex.open(dexPath)) }.onFailure { log(it) }
+        }
+    }
+
+    private fun hookObfuscatedPlugin(cl: ClassLoader, dex: DexIndex) {
+        runCatching { hookObfuscatedCatalog(cl, dex) }.onFailure { log(it) }
+        runCatching { hookObfuscatedLoadView(cl, dex) }.onFailure { log(it) }
+        if (currentPackage == WALLPAPERS) {
+            runCatching { hookObfuscatedCardClick(cl, dex) }.onFailure { log(it) }
+        }
+    }
+
+    private fun hookObfuscatedCatalog(cl: ClassLoader, dex: DexIndex) {
+        val xposed = ReflectedClass.getDefaultXposedInterface() ?: return
+        val dataClass = Class.forName(CARD_CONFIGS_DATA, false, cl)
+        val dataCtor = dataClass.getConstructor(List::class.java, Int::class.javaPrimitiveType)
+        val getList = dataClass.getMethod("getCardConfigList")
+        val getStatus = dataClass.getMethod("getCardConfigStatus")
+        val callback = Class.forName(dex.findImplementers(CARD_CONFIG_CALLBACK).single(), false, cl)
+        val onChanged = callback.getDeclaredMethod("onCardConfigChanged", dataClass).apply { isAccessible = true }
+        xposed.hook(onChanged).intercept { chain ->
+            val data = chain.getArg(0)
+            if (!enabled || data == null) return@intercept chain.proceed()
+            val merged = mergeCatalog(cl, getList.invoke(data) as? List<*> ?: emptyList<Any>())
+                ?: return@intercept chain.proceed()
+            chain.proceed(arrayOf(dataCtor.newInstance(merged, getStatus.invoke(data))))
+        }
+    }
+
+    private fun hookObfuscatedLoadView(cl: ClassLoader, dex: DexIndex) {
+        val target = dex.findMethods(
+            "V",
+            "Landroid/content/Context;", "I", DexIndex.descriptor(CARD_CONFIG_INFO),
+            "I", "I", "Z", "Z", "I", "Lkotlin/jvm/functions/Function2;",
+        ).single()
+        val loadMethod = Class.forName(target.className, false, cl).declaredMethods.first {
+            it.name == target.methodName && it.parameterCount == 9
+        }
+        val widgetCtor = Class.forName(INSTANT_CARD_VIEW, false, cl).declaredFields.firstNotNullOf { field ->
+            field.type.declaredConstructors.firstOrNull { ctor ->
+                val p = ctor.parameterTypes
+                p.size == 4 && p[0].name == "pantanal.app.Card" && p[1] == String::class.java &&
+                    p[2] == Int::class.javaPrimitiveType && p[3] == Int::class.javaPrimitiveType
+            }
+        }.apply { isAccessible = true }
+        val widgetFields = widgetCtor.declaringClass.declaredFields.filterNot { Modifier.isStatic(it.modifiers) }
+        val viewField = widgetFields.single { it.type == View::class.java }.apply { isAccessible = true }
+        val loadedField = widgetFields.single {
+            it.type == Int::class.javaPrimitiveType && !Modifier.isFinal(it.modifiers)
+        }.apply { isAccessible = true }
+        hookLoadView(loadMethod) { view, url, type, cardId ->
+            widgetCtor.newInstance(null, url, type, cardId).also {
+                viewField.set(it, view)
+                loadedField.setInt(it, 1)
+            }
+        }
+    }
+
+    private fun hookObfuscatedCardClick(cl: ClassLoader, dex: DexIndex) {
+        val xposed = ReflectedClass.getDefaultXposedInterface() ?: return
+        val itemClass = Class.forName(CARD_CENTER_CONTAINER, false, cl).declaredMethods.firstNotNullOf {
+            val p = it.parameterTypes
+            if (p.size == 3 && p[2] == ImageView::class.java) p[1] else null
+        }
+        val stringGetters = itemClass.declaredMethods.filter {
+            it.parameterCount == 0 && it.returnType == String::class.java && it.name != "toString"
+        }.onEach { it.isAccessible = true }
+        val listeners = dex.findImplementers("android.view.View\$OnClickListener").toSet()
+        dex.findFieldOwners(itemClass.name).filter { it in listeners }.forEach { name ->
+            val listener = Class.forName(name, false, cl)
+            val itemField = listener.declaredFields.first { it.type == itemClass }.apply { isAccessible = true }
+            val onClick = listener.getDeclaredMethod("onClick", View::class.java).apply { isAccessible = true }
+            xposed.hook(onClick).intercept { chain ->
+                if (enabled) {
+                    runCatching {
+                        val item = itemField.get(chain.thisObject)
+                        rememberPickedCard(
+                            stringGetters.firstNotNullOfOrNull { getter ->
+                                (getter.invoke(item) as? String)?.takeIf { it.startsWith(APPWIDGET_SCHEME) }
+                            },
+                        )
+                    }
+                }
+                chain.proceed()
+            }
+        }
+    }
+
+    private fun rememberPickedCard(url: String?) {
+        if (url == null || !url.startsWith(APPWIDGET_SCHEME)) return
+        pendingConfigureUrl = url.substringBefore("?")
+        pendingConfigureTimeMs = SystemClock.elapsedRealtime()
+    }
+
+    private fun mergeCatalog(cl: ClassLoader, original: List<*>): List<Any?>? {
+        val ctx = currentApplication() ?: return null
+        val synthetic = runCatching { buildSyntheticCardConfigs(cl, ctx) }.onFailure { log(it) }.getOrDefault(emptyList())
+        return if (synthetic.isEmpty()) null else original + synthetic
     }
 
     private fun hookCatalogCallback(cl: ClassLoader) {
@@ -267,30 +386,18 @@ class LockscreenThirdPartyWidgets(context: Context) : XposedMods(context) {
                 val status = chain.getArg(0) as? Int ?: 0
                 @Suppress("UNCHECKED_CAST")
                 val origList = chain.getArg(1) as? List<Any?> ?: emptyList()
-                val ctx = currentApplication() ?: return@intercept chain.proceed()
-                val synthetic = runCatching { buildSyntheticCardConfigs(cl, ctx) }.getOrDefault(emptyList())
-                if (synthetic.isEmpty()) return@intercept chain.proceed()
-                val merged = ArrayList<Any?>(origList.size + synthetic.size).apply {
-                    addAll(origList)
-                    addAll(synthetic)
-                }
+                val merged = mergeCatalog(cl, origList) ?: return@intercept chain.proceed()
                 chain.proceed(arrayOf(status, merged))
             }
         }.onFailure { log(it) }
     }
 
     private fun hookLoadSingleView(cl: ClassLoader) {
-        val xposed = ReflectedClass.getDefaultXposedInterface() ?: return
         runCatching {
-            val ctrlClass = Class.forName(
-                "com.oplus.keyguard.style.widgets.container.controller.InstantCardController",
-                false,
-                cl,
-            )
+            val ctrlClass = Class.forName(INSTANT_CARD_CONTROLLER, false, cl)
             val loadMethod = ctrlClass.declaredMethods.firstOrNull {
                 it.name == "loadSingleView" && it.parameterCount == 9
             } ?: return
-            loadMethod.isAccessible = true
 
             val widgetClass = Class.forName(
                 "com.oplus.keyguard.style.widgets.container.data.InstantCardWidget",
@@ -301,49 +408,53 @@ class LockscreenThirdPartyWidgets(context: Context) : XposedMods(context) {
                 isAccessible = true
             }
 
-            xposed.hook(loadMethod).intercept { chain ->
-                if (!enabled) return@intercept chain.proceed()
-                val cardConfig = chain.getArg(2) ?: return@intercept chain.proceed()
-                val url = runCatching {
-                    cardConfig.javaClass.getMethod("getInstantCardUrl").invoke(cardConfig) as? String
-                }.getOrNull()
-                if (url == null || !url.startsWith(APPWIDGET_SCHEME)) {
-                    return@intercept chain.proceed()
-                }
-
-                val userAgentContext = chain.getArg(0) as Context
-                val cardId = chain.getArg(1) as Int
-                val cardWidth = chain.getArg(3) as Int
-                val cardHeight = chain.getArg(4) as Int
-                val onCardLoaded = chain.getArg(8)
-                val cardType = runCatching {
-                    cardConfig.javaClass.getMethod("getType").invoke(cardConfig) as Int
-                }.getOrDefault(0)
-
-                mainHandler.post {
-                    runCatching {
-                        val view = createNativeCellView(userAgentContext, cardId, url, cardWidth, cardHeight)
-                        val instantWidget = widgetCtor.newInstance(view, null, url, cardType, cardId, 1)
-                        val invokeFn = onCardLoaded.javaClass.methods.first {
-                            it.name == "invoke" && it.parameterCount == 2
-                        }.apply { isAccessible = true }
-                        invokeFn.invoke(onCardLoaded, 200, instantWidget)
-                        invokeFn.invoke(onCardLoaded, 201, instantWidget)
-                    }.onFailure { log(it) }
-                }
-                null
+            hookLoadView(loadMethod) { view, url, type, cardId ->
+                widgetCtor.newInstance(view, null, url, type, cardId, 1)
             }
         }.onFailure { log(it) }
+    }
+
+    private fun hookLoadView(loadMethod: Method, createWidget: (View, String, Int, Int) -> Any) {
+        val xposed = ReflectedClass.getDefaultXposedInterface() ?: return
+        loadMethod.isAccessible = true
+        xposed.hook(loadMethod).intercept { chain ->
+            if (!enabled) return@intercept chain.proceed()
+            val cardConfig = chain.getArg(2) ?: return@intercept chain.proceed()
+            val url = runCatching {
+                cardConfig.javaClass.getMethod("getInstantCardUrl").invoke(cardConfig) as? String
+            }.getOrNull()
+            if (url == null || !url.startsWith(APPWIDGET_SCHEME)) {
+                return@intercept chain.proceed()
+            }
+
+            val userAgentContext = chain.getArg(0) as Context
+            val cardId = chain.getArg(1) as Int
+            val cardWidth = chain.getArg(3) as Int
+            val cardHeight = chain.getArg(4) as Int
+            val onCardLoaded = chain.getArg(8)
+            val cardType = runCatching {
+                cardConfig.javaClass.getMethod("getType").invoke(cardConfig) as Int
+            }.getOrDefault(0)
+
+            mainHandler.post {
+                runCatching {
+                    val view = createNativeCellView(userAgentContext, cardId, url, cardWidth, cardHeight)
+                    val instantWidget = createWidget(view, url, cardType, cardId)
+                    val invokeFn = onCardLoaded.javaClass.methods.first {
+                        it.name == "invoke" && it.parameterCount == 2
+                    }.apply { isAccessible = true }
+                    invokeFn.invoke(onCardLoaded, 200, instantWidget)
+                    invokeFn.invoke(onCardLoaded, 201, instantWidget)
+                }.onFailure { log(it) }
+            }
+            null
+        }
     }
 
     private fun hookPickerCardClick(cl: ClassLoader) {
         val xposed = ReflectedClass.getDefaultXposedInterface() ?: return
         runCatching {
-            val containerClass = Class.forName(
-                "com.oplus.keyguard.style.widgets.cardcenter.view.CardCenterCardContainer",
-                false,
-                cl,
-            )
+            val containerClass = Class.forName(CARD_CENTER_CONTAINER, false, cl)
             val clickMethod = containerClass.declaredMethods.firstOrNull {
                 it.name.startsWith("initInstantCardView\$lambda") && it.parameterCount == 5
             } ?: return
@@ -354,10 +465,7 @@ class LockscreenThirdPartyWidgets(context: Context) : XposedMods(context) {
                     val url = runCatching {
                         itemData?.javaClass?.getMethod("getInstantCardUrl")?.invoke(itemData) as? String
                     }.getOrNull()
-                    if (url != null && url.startsWith(APPWIDGET_SCHEME)) {
-                        pendingConfigureUrl = url.substringBefore("?")
-                        pendingConfigureTimeMs = SystemClock.elapsedRealtime()
-                    }
+                    rememberPickedCard(url)
                 }
                 chain.proceed()
             }
@@ -374,7 +482,7 @@ class LockscreenThirdPartyWidgets(context: Context) : XposedMods(context) {
             return cached
         }
 
-        val cardConfigClass = Class.forName("pantanal.app.bean.CardConfigInfo", false, cl)
+        val cardConfigClass = Class.forName(CARD_CONFIG_INFO, false, cl)
         val defaultCtor = findDefaultCardConfigCtor(cardConfigClass) ?: return emptyList()
 
         val setType = cardConfigClass.getMethod("setType", Int::class.javaPrimitiveType)
